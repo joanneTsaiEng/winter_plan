@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>寒假計畫 · Winter Plan</title>
+<style>
+:root{
+  --bg:#f6f7f9;
+  --surface:#ffffff;
+  --surface-sub:#f1f3f5;
+  --ink:#1f2937;
+  --mut:#6b7280;
+  --line:#e5e7eb;
+  --accent:#2563eb;
+  --accent-soft:#eff6ff;
+  --ok:#059669;
+  --ok-soft:#ecfdf5;
+  --warn:#d97706;
+  --warn-soft:#fffbeb;
+  --busy:#e11d48;
+  --busy-soft:#fff1f2;
+  --radius:12px;
+  --shadow:0 1px 3px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.03);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  color:var(--ink);
+  background:var(--bg);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif;
+  font-size:15px;
+  line-height:1.5;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+
+/* Header */
+header{
+  max-width:760px;
+  margin:0 auto;
+  padding:16px 16px 8px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+header h1{margin:0;font-size:1.15rem;font-weight:700;flex:1;min-width:140px;letter-spacing:-.01em}
+header .sub{display:block;font-size:.78rem;font-weight:400;color:var(--mut)}
+.chip{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 10px;border-radius:999px;
+  background:var(--surface);border:1px solid var(--line);
+  font-size:.8rem;color:var(--ink);white-space:nowrap;
+}
+.chip.ok{background:var(--ok-soft);border-color:#a7f3d0;color:#065f46}
+.chip.warn{background:var(--warn-soft);border-color:#fde68a;color:#92400e}
+.chip.busy{background:var(--busy-soft);border-color:#fecdd3;color:#9f1239}
+.xpwrap{max-width:760px;margin:0 auto;padding:0 16px 8px}
+.xpbar{height:5px;border-radius:999px;background:var(--line);overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--accent);transition:width .35s ease}
+.xpt{text-align:right;font-size:.75rem;color:var(--mut);margin-top:4px}
+
+/* Layout & Nav */
+main{max-width:760px;margin:0 auto;padding:8px 16px}
+nav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:rgba(255,255,255,.94);
+  backdrop-filter:blur(8px);
+  border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);
+  display:flex;justify-content:center;z-index:10;
+}
+nav button{
+  flex:1;max-width:160px;border:0;background:transparent;
+  padding:10px 4px 12px;font-size:.82rem;color:var(--mut);
+  transition:color .15s;
+}
+nav button.on{color:var(--accent);font-weight:600;box-shadow:inset 0 2px 0 var(--accent)}
+
+/* Buttons */
+.btn{
+  border:1px solid var(--line);background:var(--surface);
+  border-radius:8px;padding:6px 12px;font-size:.85rem;
+  transition:background .15s,border-color .15s;
+}
+.btn:hover{background:var(--surface-sub)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:500}
+.btn.primary:hover{background:#1d4ed8}
+.btn.danger{color:#dc2626;border-color:#fecaca;background:#fff}
+.btn.danger:hover{background:#fef2f2}
+.btn.sm{padding:4px 10px;font-size:.8rem}
+
+/* Date Navigation */
+.datenav{display:flex;align-items:center;gap:8px;margin:4px 0 12px;flex-wrap:wrap}
+.datenav h2{margin:0;flex:1;font-size:1.15rem;font-weight:700;min-width:150px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* Cards & Banners */
+.card{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:14px 16px;
+  margin-bottom:10px;box-shadow:var(--shadow);
+}
+.card h3{margin:0 0 8px;font-size:.98rem;font-weight:600}
+.banner{
+  padding:10px 14px;margin-bottom:10px;
+  border-radius:var(--radius);border:1px solid var(--line);
+  background:var(--surface);font-size:.88rem;
+}
+.banner.ev{background:var(--busy-soft);border-color:#fecdd3;color:#881337}
+.banner.mit{background:var(--warn-soft);border-color:#fde68a;color:#78350f}
+
+/* Energy Bar */
+.energy{
+  display:flex;align-items:center;gap:6px;margin-bottom:14px;flex-wrap:wrap;
+  font-size:.82rem;color:var(--mut);
+}
+.energy button{
+  border:1px solid var(--line);background:var(--surface);
+  border-radius:999px;padding:3px 10px;font-size:.8rem;color:var(--ink);
+}
+.energy button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+
+/* Task Item (Low Cognitive Load: Slot + Title + Checkbox) */
+.item{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:12px 14px;
+  margin-bottom:8px;box-shadow:var(--shadow);
+  transition:opacity .2s,background .2s,border-color .2s;
+}
+.item.mit-card{border-left:3px solid var(--warn)}
+.item.done{background:#fafafa;opacity:.68}
+.item.done .ttl{text-decoration:line-through;color:var(--mut)}
+.item-top{display:flex;align-items:center;gap:12px}
+.chk{
+  width:24px;height:24px;flex-shrink:0;border-radius:7px;
+  border:1.5px solid #cbd5e1;background:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.85rem;color:#fff;transition:.15s;
+}
+.chk:hover{border-color:var(--accent)}
+.item.done .chk{background:var(--ok);border-color:var(--ok)}
+.item-main{flex:1;min-width:0;cursor:pointer}
+.when{font-size:.78rem;color:var(--mut);display:flex;align-items:center;gap:6px}
+.ttl{font-size:.98rem;font-weight:600;margin-top:2px;word-break:break-word}
+.exp-btn{
+  border:0;background:transparent;color:var(--mut);
+  padding:4px 8px;border-radius:6px;font-size:.85rem;flex-shrink:0;
+}
+.exp-btn:hover{background:var(--surface-sub);color:var(--ink)}
+.item-body{
+  margin-top:10px;padding-top:10px;border-top:1px solid var(--line);
+  font-size:.86rem;color:#374151;
+}
+.item-det{line-height:1.6;margin-bottom:10px;white-space:pre-line}
+.item-meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tag{
+  display:inline-block;padding:1px 8px;border-radius:999px;
+  font-size:.74rem;background:var(--surface-sub);color:var(--mut);
+}
+.tag.must{background:var(--busy-soft);color:#9f1239}
+.tag.should{background:var(--warn-soft);color:#92400e}
+.tag.could{background:var(--surface-sub);color:var(--mut)}
+.item-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+
+/* Agenda / Calendar */
+.agday{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:12px 14px;
+  margin-bottom:8px;display:flex;gap:12px;cursor:pointer;
+  box-shadow:var(--shadow);
+}
+.agday:hover{border-color:#cbd5e1}
+.agday.half{border-left:3px solid var(--warn)}
+.agday.busy{border-left:3px solid var(--busy);background:#fffafa}
+.agday .dd{min-width:48px;text-align:center;font-size:.78rem;color:var(--mut)}
+.agday .dd b{font-size:1.15rem;color:var(--ink);display:block}
+.mini{font-size:.86rem;line-height:1.65}
+.mini.dn{text-decoration:line-through;color:var(--mut)}
+
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{text-align:center;font-size:.76rem;color:var(--mut);padding-bottom:4px}
+.cd{
+  min-height:62px;border:1px solid var(--line);border-radius:8px;
+  padding:4px 5px;font-size:.72rem;cursor:pointer;background:var(--surface);
+}
+.cd:hover{border-color:var(--accent)}
+.cd.half{background:var(--warn-soft)}
+.cd.busy{background:var(--busy-soft)}
+.cd.off{border:0;background:none;cursor:default}
+.cd.sel{outline:2px solid var(--accent)}
+
+/* Stats / Progress / Badges */
+.mut{color:var(--mut);font-size:.83rem}
+.row2{display:flex;gap:8px;align-items:center}
+.sg{
+  display:grid;grid-template-columns:auto 1fr;gap:4px 10px;
+  font-size:.83rem;margin-top:8px;background:var(--surface-sub);
+  padding:10px;border-radius:8px;
+}
+.bars .r{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:.85rem}
+.bars .r span:first-child{min-width:155px}
+.bars .bar{flex:1;height:8px;border-radius:999px;background:var(--surface-sub);overflow:hidden}
+.bars .bar i{display:block;height:100%;background:var(--ok);border-radius:999px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.badge{padding:10px 8px;text-align:center;font-size:.78rem;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.badge .e{font-size:1.6rem;margin-bottom:2px}
+.badge.lock{filter:grayscale(1);opacity:.42}
+.rw{
+  display:flex;align-items:center;gap:8px;padding:8px 10px;
+  margin-bottom:6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);
+}
+.rw.m{background:var(--warn-soft);border-color:#fde68a}
+.rw.l{background:var(--busy-soft);border-color:#fecdd3}
+.rw.used{opacity:.45;text-decoration:line-through}
+table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:8px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+input[type=text],input[type=date],input[type=number],select,textarea{
+  border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff;
+}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+details>summary{cursor:pointer;font-size:.84rem;color:var(--mut);padding:4px 0}
+
+/* Modal */
+dialog{border:0;background:transparent;padding:0;max-width:440px;width:92%}
+dialog::backdrop{background:rgba(15,23,42,.4);backdrop-filter:blur(2px)}
+.modal{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;padding:18px;box-shadow:0 10px 25px rgba(0,0,0,.15);
+}
+.modal h3{margin:0 0 12px;font-size:1.05rem}
+.fg{margin-bottom:10px}
+.fg label{display:block;font-size:.8rem;color:var(--mut);margin-bottom:4px}
+.fg input,.fg select,.fg textarea{width:100%}
+.fg textarea{min-height:72px;resize:vertical}
+.modal-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+
+/* Toast */
+#toast{
+  position:fixed;top:14px;left:50%;transform:translateX(-50%);
+  z-index:50;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;
+}
+#toast div{
+  background:#1f2937;color:#fff;border-radius:999px;
+  padding:6px 14px;font-size:.83rem;box-shadow:0 4px 12px rgba(0,0,0,.15);
+  animation:tin .2s ease;
+}
+@keyframes tin{from{transform:translateY(-10px);opacity:0}}
+@media(max-width:520px){
+  header{padding:12px 12px 6px}
+  main{padding:8px 12px}
+  .bars .r span:first-child{min-width:110px;font-size:.8rem}
+  .cd{min-height:54px;padding:3px;font-size:.68rem}
+  .row2{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>寒假計畫<span class="sub">品質優先 · 一次專注一件事</span></h1>
+  <span class="chip" id="hLv"></span>
+  <span class="chip ok" id="hStreak"></span>
+  <button class="btn sm" id="hSync" onclick="syncNow()" title="雲端同步" style="display:none">🔄</button>
+  <button class="btn sm" id="hSnd" onclick="toggleSound()" title="切換音效"></button>
+</header>
+<div class="xpwrap">
+  <div class="xpbar"><i id="xpi"></i></div>
+  <div class="xpt" id="xpt"></div>
+</div>
+<main id="main"></main>
+<nav id="nav"></nav>
+<dialog id="dlg"></dialog>
+<div id="toast"></div>
+
+<script>
+/* ================= 基本資料 ================= */
+const DAY=864e5;
+const START=new Date(2026,11,24),END=new Date(2027,1,22);
+const dd=(m,d)=>new Date(m>=11?2026:2027,m-1,d);
+const key=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+const pk=k=>{const[a,b,c]=k.split('-');return new Date(+a,+b-1,+c)};
+const fmt=x=>`${x.getMonth()+1}/${x.getDate()}`;
+const WD=['日','一','二','三','四','五','六'];
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const SLOTS={
+  m:{n:'早上',t:'09:00–11:30',e:'🌅',o:0},
+  a:{n:'下午',t:'14:00–16:30',e:'☀️',o:1},
+  e:{n:'晚上',t:'20:00–21:30',e:'🌙',o:2},
+  f:{n:'彈性',t:'彈性時段',e:'🎈',o:3}
+};
+const EVENTS=[
+ {f:dd(12,24),t:dd(12,24),n:'寒假開始(中午起)',lv:'half',slots:['a','e','f']},
+ {f:dd(12,25),t:dd(12,25),n:'🎄 與寶貝過聖誕',lv:'busy'},
+ {f:dd(12,27),t:dd(12,30),n:'🚗 家庭旅遊',lv:'busy'},
+ {f:dd(12,31),t:dd(1,1),n:'🎆 與寶貝跨年',lv:'busy'},
+ {f:dd(1,4),t:dd(1,4),n:'🏕 國際教育營(第一次)',lv:'half',slots:['e','f']},
+ {f:dd(1,11),t:dd(1,13),n:'🚄 組內驗收 + 台中小旅行(寶貝)',lv:'busy'},
+ {f:dd(1,15),t:dd(1,16),n:'🏕 國際教育營 第二次驗收',lv:'half',slots:['e','f']},
+ {f:dd(1,25),t:dd(1,30),n:'🏕 正式國際教育營',lv:'busy'},
+ {f:dd(2,22),t:dd(2,22),n:'🎒 開學日',lv:'busy'},
+];
+function dayInfo(x){
+  const ev=EVENTS.filter(e=>x>=e.f&&x<=e.t);let lv='free',slots=['m','a','e','f'];
+  if(ev.some(e=>e.lv==='busy')){lv='busy';slots=[]}
+  else if(ev.length){lv='half';slots=ev.find(e=>e.slots).slots}
+  return{ev,lv,slots};
+}
+
+/* 每週習慣 */
+const WT=['教育與科技','環境保護','城市與交通','健康與生活方式','工作與職涯','文化與傳統','媒體與廣告','國際旅遊與交流'];
+const ST=['家鄉與日常(Part 1)','描述一次難忘的經驗(Part 2)','描述一個你欣賞的人(Part 2)','科技與教育討論(Part 3)','旅遊與文化討論(Part 3)','計畫與目標(Part 1)'];
+const LRT=['聽力 Section 1–2 + 閱讀 Passage 1','聽力 Section 3–4 + 閱讀 Passage 2','聽力一整回 + 閱讀 Passage 3','聽力 + 閱讀各 1 回(計時)'];
+const WEB=['HTML/CSS 版面與響應式(RWD)','JavaScript 互動基礎','做一個小作品頁(例如個人作品集)','Flexbox / Grid 重做一個版型','把作品部署到 GitHub Pages','UX 與無障礙基礎'];
+const BK=['小說','心理學','社會學','經濟學 / 投資'];
+const GY=['有氧(慢跑 / 飛輪 / 快走)','重訓:下半身','重訓:上半身 + 核心','有氧 + 伸展'];
+const FRG=['國小朋友','國中朋友','高中朋友','大學朋友'];
+const TCH=['設計一份 45 分鐘的教案(目標、活動、評量),並寫下預期學生反應','錄一段 10 分鐘模擬試教影片,回看後寫 3 點改進','為家教學生設計一份客製化教材或練習','觀摩一堂英語教學影片,整理 3 個可借用的教學技巧'];
+const BRD=['把這週學到的 1 個教學或 IELTS 觀念,寫成 150 字貼文','做一張「給英語學習者的小技巧」圖卡或短文','把一次家教或營隊的收穫寫成小故事(記得去識別化)','分享一個教育科技工具的使用心得'];
+const H={
+ ie_w:{n:'IELTS 寫作',emoji:'✍️',cat:'ielts',pref:['m','a'],base:1,pri:2,lv:'should',p:'eng',deep:1,d:i=>`完成 1 組 Task 1 + Task 2(計時),並寫完整訂正筆記:錯在哪、怎麼改、學到的句型。主題:${WT[i%WT.length]}`},
+ ie_s:{n:'IELTS 口說',emoji:'🗣️',cat:'ielts',pref:['a','e','m'],base:2,pri:3,lv:'should',p:'eng',light:1,d:i=>`${ST[i%ST.length]}:錄音 3–5 題,回聽後挑 1 個文法與 1 個用詞改進點。`},
+ ie_lr:{n:'IELTS 聽力 + 閱讀',emoji:'🎧',cat:'ielts',pref:['m','a'],base:1,pri:2,lv:'should',p:'eng',deep:1,d:i=>`${LRT[i%LRT.length]};訂正筆記聚焦「為什麼錯」。`},
+ teach:{n:'教學實踐:教案 / 試教',emoji:'🍎',cat:'teach',pref:['m','a'],base:1,pri:1,lv:'should',p:'eng',deep:1,d:i=>TCH[i%TCH.length]},
+ web:{n:'個人教學品牌網站(作品)',emoji:'💻',cat:'edtech',pref:['m','a'],base:2,pri:1,lv:'should',p:'edtech',deep:1,d:i=>`這一步:${WEB[i%WEB.length]}。做出能展示的成果,比坐滿時數更重要。`},
+ brand:{n:'個人品牌內容',emoji:'🌟',cat:'brand',pref:['e','a','f'],base:3,pri:2,lv:'should',p:'brand',light:1,d:i=>BRD[i%BRD.length]},
+ voc:{n:'VocVibe 精進',emoji:'📚',cat:'edtech',pref:['a','e'],base:1,pri:2,lv:'should',p:'edtech',light:1,d:i=>'挑一個功能或學習路徑做優化,寫下 1 個你覺得最有價值的點子。'},
+ ai:{n:'AI 瓦基 online class',emoji:'🤖',cat:'edtech',pref:['a','e'],base:1,pri:3,lv:'should',p:'edtech',light:1,d:i=>'看完 1 個單元,用自己的話寫 3 句摘要,並想 1 個可用在教學的應用。'},
+ read:{n:'閱讀時光',emoji:'📖',cat:'life',pref:['e','f'],base:1,pri:5,lv:'could',p:'life',light:1,d:i=>`本週類型:${BK[i%BK.length]}(e-book 或實體書)。讀 1 個章節並記下 1 句想法。`},
+ gym:{n:'運動',emoji:'💪',cat:'life',pref:['e','a'],base:3,pri:4,lv:'should',p:'life',light:1,d:i=>`${GY[i%GY.length]}。感覺舒服比練到極限更重要。`},
+ fr:{n:'朋友聚會',emoji:'🧋',cat:'life',pref:['e','a','f'],base:1,pri:4,lv:'could',p:'life',light:1,soc:1,d:i=>`約個${FRG[i%FRG.length]}見面或視訊,好好聊聊近況。`},
+ fam:{n:'家庭時光',emoji:'🏠',cat:'life',pref:['e','f'],base:2,pri:3,lv:'should',p:'life',light:1,soc:1,d:i=>'和家人吃頓飯、散步或聊聊天。'},
+ bb:{n:'跟寶貝約會',emoji:'💕',cat:'life',pref:['e','a','f'],base:2,pri:2,lv:'should',p:'life',light:1,soc:1,d:i=>'專屬你們的約會時間,手機放一邊。'},
+};
+const HORDER=['web','teach','brand','voc','ie_w','ie_lr','ie_s','ai','bb','gym','read','fr','fam'];
+const CATN={ielts:'IELTS',edtech:'Edtech',camp:'營隊',life:'生活',career:'職涯',admin:'行政',teach:'教學實踐',brand:'品牌'};
+const CAT_PILLAR={ielts:'eng',teach:'eng',camp:'eng',edtech:'edtech',brand:'brand',career:'brand',life:'life',admin:'life'};
+const TE={ielts:'🎯',edtech:'🧩',camp:'🏕',life:'🌿',career:'💼',admin:'📌',teach:'🍎',brand:'🌟'};
+const TPREF={ielts:['m'],camp:['a','m'],career:['a','m'],admin:['a','m'],life:['a'],edtech:['a'],teach:['m','a'],brand:['e','a']};
+const LVT={must:'必做',should:'應做',could:'可做'};
+const LVN={must:0,should:1,could:2};
+
+const TASKS=[
+ {id:'t1',cat:'admin',n:'備份 115-1 學習資料',due:dd(12,24),steps:['把 115-1 講義、作業、筆記備份到雲端 + 外接碟'],
+  s:'備份 115-1 所有課程講義、作業、筆記',m:'雲端 + 外接碟各 1 份,資料夾依課程命名',a:'下午 1 小時內可完成',r:'避免換學期遺失,也是履歷素材來源',t:'12/24'},
+ {id:'t3',cat:'ielts',n:'IELTS 診斷測驗',due:dd(12,26),steps:['聽力 + 閱讀各做一整回(計時),記下分數','寫作 Task 1/2 + 口說錄音模擬,整理最弱項'],
+  s:'做一套 Cambridge 官方題當基準',m:'取得四項預估分數,找出最弱項',a:'尚未考過,先知道起點',r:'8.0 需要依現況量身規劃',t:'12/26 前,分數填入「我的」分頁'},
+ {id:'t2',cat:'admin',n:'排 115-2 課表',due:dd(1,3),steps:['列出 115-2 英語系必修教程與學分','挑 1–2 門跨域候選(軟體開發、金融市場…),看課程大綱','定稿課表;學分太多的改成旁聽'],
+  s:'英語系教程為主,加 1–2 門跨域',m:'1 份課表 + 2 門備選 + 旁聽名單',a:'先看大綱,學分太多改旁聽',r:'支援 Edtech 方向與跨域探索',t:'1/3 前(依實際選課日調整)'},
+ {id:'t7',cat:'ielts',n:'IELTS 規劃暑假考期與報名提醒',due:dd(1,9),steps:['查詢台灣考場暑假（7–8 月）開放時程，設定目標考期與報名提醒'],
+  s:'查詢暑假考場時程並設提醒',m:'確定目標月份並設好日曆提醒',a:'依診斷結果估算準備期',r:'有明確目標但保留彈性',t:'1/9 前'},
+ {id:'t8',cat:'career',n:'用 Antigravity 整理履歷素材',due:dd(2,6),from:dd(1,31),steps:['蒐集大一~大二上的專案、社團、營隊、成績、證照','用 AI 整理成 STAR 條目(目標 ≥ 15 條)','產出中英履歷草稿'],
+  s:'彙整大一~大二上履歷素材',m:'素材庫 ≥ 15 條 + 中英履歷草稿',a:'可上傳 115-1 備份資料給 AI 輔助',r:'交流計畫、實習都會用到',t:'2/6 前(營隊後,與 LinkedIn 一起做)'},
+ {id:'t5',cat:'camp',n:'營隊:劇本修訂(課務組)',due:dd(1,10),from:dd(1,5),steps:['依組內意見整理修改點','細修劇本內容','定稿劇本與流程表'],
+  s:'依組內意見細修劇本與流程',m:'定稿劇本 + 流程表',a:'配合 1/4 營隊討論結果',r:'1/15–16 第二次驗收',t:'1/10 前定稿'},
+ {id:'t9',cat:'career',n:'查暑假交流計畫',due:dd(1,3),from:dd(12,26),steps:['查青年百億圓夢、師大資源、校內學伴計畫的資格與截止日','做比較表,選出前 2 名並記下截止日'],
+  s:'比較各交流計畫資格、截止日、費用',m:'比較表 ≥ 5 個計畫,選出前 2 名',a:'公告多半 2–3 月截止,現在查最保險',r:'暑假交流與 IELTS 成績掛勾',t:'1/3 前(公告多半 2–3 月截止)'},
+ {id:'t6',cat:'camp',n:'營隊:道具與教材 v1',due:dd(1,14),from:dd(1,5),steps:['列出道具清單並完成採購','製作道具第一批','製作第二批並自我檢查'],
+  s:'列道具清單並做出第一版',m:'清單 100% 備齊,可驗收項目 ≥ 80%',a:'1/5–1/10 空檔分批做',r:'驗收要展示成品',t:'1/14 前'},
+ {id:'t10',cat:'camp',n:'營隊:最終排練',due:dd(1,23),from:dd(1,17),steps:['道具/教材最後檢查 + 修正','完整排練 1(計時)','完整排練 2(含道具)','彩排(模擬現場)'],
+  s:'完成最終版道具並排練',m:'3 次完整排練 + 1 次彩排',a:'1/17–1/22 為主要時段',r:'1/25–1/30 正式營隊',t:'1/23 前,1/24 休息'},
+ {id:'t13',cat:'camp',n:'營隊復盤與成果整理',due:dd(2,3),from:dd(1,31),steps:['整理照片、心得與教學成果','寫 1 頁反思,挑出 3 件可放履歷的成果'],
+  s:'整理營隊心得與成果',m:'1 頁反思 + 3 件履歷成果',a:'營隊結束後趁記憶新鮮',r:'成為履歷素材',t:'2/3 前'},
+ {id:'t11',cat:'edtech',n:'整理 Edtech 所職缺資格與能力特質',due:dd(2,6),from:dd(1,31),steps:['挑 3–5 間理想研究所/職缺,整理資格要求','做「要求 vs 現況 vs 缺口」表,寫補強行動'],
+  s:'整理 Edtech 所/職缺資格',m:'表格:要求、現況、缺口、補強行動',a:'上網查資料約 3 小時',r:'讓學習指向明確目標',t:'2/6 前'},
+ {id:'t4',cat:'life',n:'整理二手書並找歸處',due:dd(2,19),from:dd(2,9),steps:['把書分成「留 / 捐 / 賣」三堆','聯絡慈善機構或二手書店,約好送出'],
+  s:'分類並聯絡收購/捐贈',m:'整理 100% 書籍並聯絡 1 個去處',a:'分兩次各 1 小時',r:'騰出空間、做公益',t:'2/19 前'},
+ {id:'t12',cat:'career',n:'LinkedIn 個人品牌',due:dd(2,15),from:dd(2,7),steps:['完成個人檔案(頭像、標題、關於我、經歷)','發第 1 則貼文','發第 2 則貼文','發第 3 則貼文'],
+  s:'經營 LinkedIn(casual)',m:'檔案完成 + 3 則貼文',a:'每則約 30 分鐘',r:'與履歷素材整合',t:'2/15 前'},
+ {id:'t14',cat:'admin',n:'寒假總結與開學準備',due:dd(2,21),steps:['檢視完成度,挑出下學期要延續的 5 項行動'],
+  s:'檢視完成度、挑出延續項目',m:'完成度報告 + 5 項行動',a:'30 分鐘',r:'形成學習循環',t:'2/21 前'},
+];
+
+const REWARDS={
+ s:['🚌 來一趟小旅遊','🌳 去不同的公園走走','🎵 聽兩首其他語言的歌'],
+ m:['🍰 小甜點','👫 約個朋友出遊去','📚 去書店或不同圖書館','🎬 看一場電影'],
+ l:['🍔 吃頓平常覺得罪惡但很想吃的'],
+};
+const RN={s:'普通',m:'✨稀有',l:'🌟傳說'};
+const LV=[[0,'新芽','🌱'],[150,'學徒','📘'],[400,'探險家','🧭'],[800,'達人','⭐'],[1300,'大師','👑'],[1900,'傳說','🐉'],[2600,'神話','🌈']];
+
+/* ================= 存檔與雲端同步 ================= */
+const S=Object.assign({
+  done:{},drops:{},used:{},clear:{},custom:[],sound:true,badges:{},tasks:{},
+  energy:{},mit:{},mitDone:{},ielts:{log:[]},
+  edits:{},deleted:{},added:[],updatedAt:0
+},JSON.parse(localStorage.getItem('winter115v2')||'{}'));
+const SYNC=Object.assign({token:'',gistId:'',lastSync:0},JSON.parse(localStorage.getItem('winter115_sync')||'{}'));
+const saveSync=()=>localStorage.setItem('winter115_sync',JSON.stringify(SYNC));
+let syncTimer=null,syncBusy=false,syncLastAttempt=0;
+
+function saveLocal(){localStorage.setItem('winter115v2',JSON.stringify(S))}
+function save(){
+  S.updatedAt=Date.now();
+  saveLocal();
+  if(SYNC.token&&SYNC.gistId){
+    clearTimeout(syncTimer);
+    syncTimer=setTimeout(()=>syncPush(true),1200);
+  }
+}
+
+async function ghApi(url,opts={}){
+  const res=await fetch(url,{
+    ...opts,
+    headers:{
+      'Accept':'application/vnd.github+json',
+      'Authorization':'Bearer '+SYNC.token,
+      ...(opts.body?{'Content-Type':'application/json'}:{}),
+      ...(opts.headers||{})
+    }
+  });
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  return res.json();
+}
+
+async function syncPush(silent){
+  if(!SYNC.token||!SYNC.gistId||syncBusy)return;
+  syncBusy=true;
+  try{
+    await ghApi('https://api.github.com/gists/'+SYNC.gistId,{
+      method:'PATCH',
+      body:JSON.stringify({files:{'winter-plan.json':{content:JSON.stringify(S)}}})
+    });
+    SYNC.lastSync=Date.now();saveSync();
+    if(!silent)toast('☁️ 已同步至雲端');
+  }catch(e){
+    if(!silent)toast('同步失敗：請檢查 Token 或網路');
+  }finally{syncBusy=false;if(tab==='me')render()}
+}
+
+async function syncPull(silent){
+  if(!SYNC.token||!SYNC.gistId||syncBusy)return;
+  syncBusy=true;syncLastAttempt=Date.now();
+  try{
+    const g=await ghApi('https://api.github.com/gists/'+SYNC.gistId);
+    const f=g.files&&g.files['winter-plan.json'];
+    if(f&&f.content){
+      const remote=JSON.parse(f.content);
+      if((remote.updatedAt||0)>(S.updatedAt||0)){
+        Object.keys(S).forEach(k=>delete S[k]);
+        Object.assign(S,{done:{},drops:{},used:{},clear:{},custom:[],sound:true,badges:{},tasks:{},energy:{},mit:{},mitDone:{},ielts:{log:[]},edits:{},deleted:{},added:[],updatedAt:0},remote);
+        saveLocal();buildPlan();render();
+        if(!silent)toast('☁️ 已載入雲端最新進度');
+      }else if((S.updatedAt||0)>(remote.updatedAt||0)){
+        syncBusy=false;
+        await syncPush(silent);
+        return;
+      }else if(!silent){
+        toast('☁️ 已是最新進度');
+      }
+    }
+    SYNC.lastSync=Date.now();saveSync();
+  }catch(e){
+    if(!silent)toast('讀取雲端失敗：請確認 Token 與 Gist ID');
+  }finally{syncBusy=false;if(tab==='me')render()}
+}
+
+async function connectSync(){
+  const tk=document.getElementById('syToken').value.trim();
+  const gid=document.getElementById('syGist').value.trim();
+  if(!tk){toast('請輸入 GitHub Token');return}
+  SYNC.token=tk;SYNC.gistId=gid;saveSync();
+  if(!gid){
+    try{
+      syncBusy=true;
+      const g=await ghApi('https://api.github.com/gists',{
+        method:'POST',
+        body:JSON.stringify({description:'Winter Plan 跨裝置同步資料',public:false,files:{'winter-plan.json':{content:JSON.stringify(S)}}})
+      });
+      SYNC.gistId=g.id;SYNC.lastSync=Date.now();saveSync();
+      toast('☁️ 已自動建立私密 Gist 並同步！');
+    }catch(e){
+      toast('建立失敗：請確認 Token 有勾選 gist 權限');
+    }finally{syncBusy=false;render()}
+  }else{
+    await syncPull(false);
+    render();
+  }
+}
+
+function disconnectSync(){
+  if(!confirm('確定中斷此裝置的雲端同步？(本機進度會保留)'))return;
+  localStorage.removeItem('winter115_sync');
+  SYNC.token='';SYNC.gistId='';SYNC.lastSync=0;
+  render();toast('已中斷雲端同步');
+}
+function syncNow(){syncPull(false)}
+
+/* ================= 週與排程（含使用者覆寫） ================= */
+function weekStart(x){const c=new Date(x);c.setDate(c.getDate()-((c.getDay()+6)%7));c.setHours(0,0,0,0);return c}
+const WEEKS=[];
+for(let w=weekStart(START);w<=END;w=new Date(+w+7*DAY)){
+  const days=[];for(let i=0;i<7;i++){const x=new Date(+w+i*DAY);if(x>=START&&x<=END)days.push(x)}
+  let cap=0;days.forEach(x=>{const l=dayInfo(x).lv;cap+=l==='free'?1:l==='half'?.5:0});
+  WEEKS.push({start:w,days,cap});
+}
+function quota(id,w){
+  const h=H[id];if(w.cap<1)return 0;
+  if(h.soc)return Math.max(id==='bb'?1:0,Math.round(h.base*Math.min(1,w.cap/4)));
+  return Math.max(1,Math.round(h.base*Math.min(1,w.cap/5.5)));
+}
+
+let PLAN={},DAYS=[],ITEM={},TASKMAP={},ALL=[];
+const TMETA={t1:['should','life'],t3:['must','eng'],t2:['must','eng'],t7:['should','eng'],t8:['should','brand'],t5:['must','eng'],t9:['should','eng'],t6:['must','eng'],t10:['must','eng'],t13:['should','eng'],t11:['should','edtech'],t4:['could','life'],t12:['should','brand'],t14:['should','life']};
+
+function put(P,it,pref){
+  const s=pref.find(k=>P.avail.includes(k))||P.avail[0];
+  if(!s)return false;
+  P.avail.splice(P.avail.indexOf(s),1);
+  it.slot=s;P.items.push(it);if(it.deep)P.deep++;
+  return true;
+}
+
+function buildPlan(){
+  PLAN={};DAYS=[];ITEM={};TASKMAP={};
+  for(let x=new Date(START);x<=END;x=new Date(+x+DAY)){
+    const inf=dayInfo(x),k=key(x);
+    PLAN[k]={k,date:new Date(x),inf,avail:[...inf.slots],items:[],deep:0};
+    DAYS.push(PLAN[k]);
+  }
+  /* 固定行程：家教備課(週二/週四)、家教授課(週六) */
+  DAYS.forEach(P=>{
+    const wd=P.date.getDay();if(P.inf.lv==='busy')return;
+    if(wd===2||wd===4)put(P,{id:P.k+'|prep',date:P.k,type:'fixed',ref:'prep',cat:'teach',emoji:'📝',title:'家教備課(2 小時)',detail:'為兩位週六學生備課:回顧上週紀錄 → 訂本週目標 → 準備教材與活動,並預想學生可能卡住的地方。',lv:'must',p:'eng',deep:1,pri:0,xp:15},['a','m','e']);
+    if(wd===6)put(P,{id:P.k+'|class',date:P.k,type:'fixed',ref:'class',cat:'teach',emoji:'🍎',title:'家教授課(兩位學生)',time:'依實際授課時間',detail:'今天的正式授課。課後寫 3 行紀錄:誰有進步、卡在哪、下週要調整什麼。',lv:'must',p:'eng',deep:1,pri:0,xp:15},['a','e']);
+  });
+  /* SMART 任務步驟 */
+  TASKS.slice().sort((a,b)=>a.due-b.due).forEach(t=>{
+    TASKMAP[t.id]=[];let n=t.steps.length;const[lv,p]=TMETA[t.id]||['should','life'];const deep=!['admin','life'].includes(t.cat);
+    for(let c=new Date(Math.min(+t.due,+END));c>=START&&c>=(t.from||START)&&n>0;c=new Date(+c-DAY)){
+      const P=PLAN[key(c)];if(!P||!P.avail.length)continue;
+      if(P.items.filter(i=>i.type==='task').length>=2||P.items.some(i=>i.ref===t.id))continue;
+      if(deep&&P.deep>=3)continue;
+      const it={id:P.k+'|'+t.id,date:P.k,type:'task',ref:t.id,cat:t.cat,emoji:TE[t.cat],title:t.n,detail:`這一步:${t.steps[n-1]}(第 ${n}/${t.steps.length} 步,截止 ${fmt(t.due)})`,lv,p,deep,pri:0,xp:20,step:n};
+      if(put(P,it,TPREF[t.cat]||['a'])){TASKMAP[t.id].push(it.id);n--}
+    }
+  });
+  /* 每週習慣 */
+  WEEKS.forEach(w=>{
+    const inst=[];HORDER.forEach(id=>{for(let i=0;i<quota(id,w);i++)inst.push(id)});
+    inst.forEach(id=>{
+      const h=H[id];let best=null,bs=1e9;
+      w.days.forEach(x=>{
+        const P=PLAN[key(x)];if(!P||!P.avail.length)return;
+        if(P.inf.lv==='half'&&!h.light)return;
+        if(P.items.some(i=>i.ref===id))return;
+        if(h.deep&&P.deep>=2)return;
+        let s=P.items.length*10+(h.deep?P.deep*4:0);
+        const pv=PLAN[key(new Date(+x-DAY))],nx=PLAN[key(new Date(+x+DAY))];
+        if((pv&&pv.items.some(i=>i.ref===id))||(nx&&nx.items.some(i=>i.ref===id)))s+=14;
+        if(!h.pref.some(k=>P.avail.includes(k)))s+=6;
+        if(h.soc&&[5,6,0].includes(x.getDay()))s-=8;
+        if(s<bs){bs=s;best=P}
+      });
+      if(best)put(best,{id:best.k+'|'+id,date:best.k,type:'habit',ref:id,cat:h.cat,emoji:h.emoji,title:h.n,lv:h.lv,p:h.p,deep:!!h.deep,pri:h.pri,xp:h.soc?8:10},h.pref);
+    });
+  });
+  /* 填入習慣細節 */
+  const cnt={};
+  DAYS.forEach(P=>{
+    P.items.forEach(i=>{
+      if(i.type==='habit'){cnt[i.ref]=(cnt[i.ref]||0);i.detail=H[i.ref].d(cnt[i.ref]++)}
+    });
+  });
+
+  /* 套用使用者刪除與編輯／調動 */
+  const moved=[];
+  DAYS.forEach(P=>{
+    P.items=P.items.filter(i=>{
+      if(S.deleted[i.id])return false;
+      const ed=S.edits[i.id];
+      if(ed){
+        if(ed.slot)i.slot=ed.slot;
+        if(ed.title!==undefined)i.title=ed.title;
+        if(ed.detail!==undefined)i.detail=ed.detail;
+        if(ed.cat){i.cat=ed.cat;i.emoji=TE[ed.cat]||i.emoji;i.p=CAT_PILLAR[ed.cat]||i.p}
+        if(ed.lv)i.lv=ed.lv;
+        if(ed.date&&ed.date!==P.k&&PLAN[ed.date]){
+          i.date=ed.date;
+          moved.push(i);
+          return false;
+        }
+      }
+      return true;
+    });
+  });
+  moved.forEach(i=>PLAN[i.date].items.push(i));
+
+  /* 加入使用者自訂單日任務 */
+  (S.added||[]).forEach(c=>{
+    if(PLAN[c.date]){
+      PLAN[c.date].items.push({
+        id:c.id,date:c.date,type:'custom',ref:'custom',cat:c.cat||'life',
+        emoji:TE[c.cat]||'📌',title:c.title,detail:c.detail||'',
+        lv:c.lv||'should',p:CAT_PILLAR[c.cat]||'life',deep:false,pri:1,
+        xp:10,slot:c.slot||'f'
+      });
+    }
+  });
+
+  /* 排序與索引 */
+  DAYS.forEach(P=>{
+    P.items.sort((a,b)=>SLOTS[a.slot].o-SLOTS[b.slot].o);
+    P.items.forEach(i=>{ITEM[i.id]=i});
+  });
+  ALL=DAYS.flatMap(P=>P.items);
+}
+buildPlan();
+
+const ENN={1:['😫','超累'],2:['😴','有點累'],3:['😐','普通'],4:['🙂','不錯'],5:['😆','滿血']};
+const energyOf=k=>S.energy[k]||4;
+const rank=(a,b)=>LVN[a.lv]-LVN[b.lv]||a.pri-b.pri||SLOTS[a.slot].o-SLOTS[b.slot].o;
+function mitOf(P){
+  if(!P.items.length)return null;
+  const f=P.items.find(i=>i.id===S.mit[P.k]);if(f)return f;
+  return [...P.items].sort(rank)[0];
+}
+function visible(P){
+  const e=energyOf(P.k),sorted=[...P.items].sort(rank),pick=new Set(sorted.filter(i=>i.lv==='must'||i.type==='custom'));
+  const mit=mitOf(P);
+  if(e>=2&&mit)pick.add(mit);
+  if(e>=3){const cap=e>=4?6:3;for(const i of sorted){if(pick.size>=cap)break;pick.add(i)}}
+  return P.items.filter(i=>pick.has(i));
+}
+
+/* ================= 進度 / 等級 / 連續 ================= */
+const isTaskDone=t=>!!S.tasks[t.id]||(TASKMAP[t.id].length>0&&TASKMAP[t.id].every(id=>S.deleted[id]||S.done[id]));
+function xpTotal(){
+  let x=0;ALL.forEach(i=>{if(S.done[i.id])x+=i.xp});
+  x+=Object.keys(S.mitDone).length*10+Object.values(S.clear).filter(Boolean).length*15;
+  return x;
+}
+function levelOf(x){let l=0;LV.forEach((v,i)=>{if(x>=v[0])l=i});return l}
+function realToday(){const t=new Date();t.setHours(0,0,0,0);return t}
+function streak(){
+  const t=realToday();let run=0,best=0,tokens=2;
+  for(const P of DAYS){
+    if(P.date>t)break;
+    if(!P.items.length)continue;
+    const dn=P.items.filter(i=>S.done[i.id]).length;
+    if(dn>=Math.min(2,visible(P).length)){run++;best=Math.max(best,run)}
+    else if(+P.date===+t){}
+    else if(tokens>0)tokens--;
+    else run=0;
+  }
+  return{run,best,tokens};
+}
+function stats(){
+  const by={};ALL.forEach(i=>{if(S.done[i.id])by[i.ref]=(by[i.ref]||0)+1});
+  const done=ALL.filter(i=>S.done[i.id]);
+  return{done:done.length,by,tasksDone:TASKS.filter(isTaskDone).length,
+   clears:Object.values(S.clear).filter(Boolean).length,
+   mit:Object.keys(S.mitDone).length,st:streak(),lv:levelOf(xpTotal()),
+   used:Object.keys(S.used).filter(k=>S.used[k]).length,
+   camp:TASKS.filter(t=>t.cat==='camp').every(isTaskDone),dt:id=>isTaskDone(TASKS.find(t=>t.id===id))};
+}
+const BADGES=[
+ ['first','🌟','第一步','完成第 1 項任務',s=>s.done>=1],
+ ['diag','🧪','診斷完成','完成 IELTS 診斷測驗',s=>s.dt('t3')],
+ ['w5','✍️','寫作練習家','完成 5 次 IELTS 寫作',s=>(s.by.ie_w||0)>=5],
+ ['web5','💻','作品實踐家','完成 5 次網站作品推進',s=>(s.by.web||0)>=5],
+ ['brand5','🌟','品牌發聲者','完成 5 次個人品牌內容',s=>(s.by.brand||0)>=5],
+ ['st3','🔥','三日連勝','連續 3 天',s=>s.st.best>=3],
+ ['st7','🚀','一週連勝','連續 7 天',s=>s.st.best>=7],
+ ['st14','🏆','兩週連勝','連續 14 天',s=>s.st.best>=14],
+ ['clear','🎁','全勤日','完成當天所有項目',s=>s.clears>=1],
+ ['task7','🎯','任務獵人','完成 7 項 SMART 任務',s=>s.tasksDone>=7],
+ ['camp','🏕','營隊守護者','完成營隊所有準備任務',s=>s.camp],
+ ['i100','💯','百項達成','完成 100 個項目',s=>s.done>=100],
+ ['prep6','📝','備課好手','完成 6 次家教備課',s=>(s.by.prep||0)>=6],
+ ['class4','🍎','教學實戰','完成 4 次家教授課',s=>(s.by.class||0)>=4],
+ ['mit7','⭐','重點掌握者','完成 7 次「最重要的事」',s=>s.mit>=7],
+ ['lv3','🧭','探險家','升到 Lv.3',s=>s.lv>=2],
+ ['rw','🍰','兌換快樂','第一次兌換獎勵',s=>s.used>=1],
+];
+
+/* ================= 溫和音效 / 提示 ================= */
+let AC;
+function tone(f,t0,dur,type='sine',vol=.1){
+  if(!S.sound)return;try{
+    AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(0,AC.currentTime+t0);g.gain.linearRampToValueAtTime(vol,AC.currentTime+t0+.02);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t0+dur);
+    o.connect(g).connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+dur+.05);
+  }catch(e){}
+}
+function sfx(n){
+  if(n==='ding'){tone(784,0,.12,'triangle');tone(1047,.09,.18,'triangle')}
+  if(n==='undo'){tone(330,0,.12,'sine');tone(247,.08,.15,'sine')}
+  if(n==='chest'){tone(659,0,.12,'triangle');tone(880,.1,.2,'triangle')}
+  if(n==='pop'){tone(560,0,.06,'sine')}
+}
+function toast(m){const t=document.getElementById('toast'),d=document.createElement('div');d.textContent=m;t.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function toggleSound(){S.sound=!S.sound;save();sfx('pop');header()}
+
+function makeDrop(boost){
+  const r=Math.random();const rar=boost?(r<.5?'s':r<.85?'m':'l'):(r<.6?'s':r<.9?'m':'l');
+  const pool=REWARDS[rar].concat(S.custom.filter(c=>c.rar===rar).map(c=>c.name));
+  return{id:'d'+Date.now()+Math.random().toString(36).slice(2,6),rar,name:pool[Math.random()*pool.length|0],date:key(new Date())};
+}
+
+/* ================= 完成項目 ================= */
+function toggle(id){
+  const it=ITEM[id];if(!it)return;
+  const P=PLAN[it.date];
+  if(S.done[id]){
+    delete S.done[id];
+    if(S.mitDone[P.k]===id)delete S.mitDone[P.k];
+    sfx('undo');save();render();
+if(SYNC.token&&SYNC.gistId)syncPull(true);
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&SYNC.token&&SYNC.gistId&&Date.now()-syncLastAttempt>15000){
+    syncPull(true);
+  }
+});return;
+  }
+  const beforeLv=levelOf(xpTotal());
+  S.done[id]=Date.now();sfx('ding');
+  const m1=mitOf(P);
+  if(m1&&m1.id===id&&!S.mitDone[P.k]){S.mitDone[P.k]=id;toast('⭐ 今日最重要達成 +10 XP')}
+  else toast(`+${it.xp} XP`);
+
+  if(!(id in S.drops)){
+    if(Math.random()<.4){
+      S.drops[id]=makeDrop();
+      sfx('chest');
+      toast(`🎁 獲得${RN[S.drops[id].rar]}寶箱：${S.drops[id].name}`);
+    }else S.drops[id]=0;
+  }
+  const vis=visible(P);
+  if(vis.length&&vis.every(i=>S.done[i.id])&&!S.clear[P.k]){
+    S.clear[P.k]=1;toast('🎉 今日全勤 +15 XP');
+    const dk='clear|'+P.k;
+    if(!S.drops[dk]){S.drops[dk]=makeDrop(true);toast(`🎁 全勤寶箱：${S.drops[dk].name}`)}
+  }
+  if(it.type==='task'){const t=TASKS.find(t=>t.id===it.ref);if(isTaskDone(t))toast(`✅ 任務完成：${t.n}`)}
+  const afterLv=levelOf(xpTotal());
+  if(afterLv>beforeLv)toast(`🎊 升級！Lv.${afterLv+1} ${LV[afterLv][1]}`);
+  checkBadges();save();render();
+if(SYNC.token&&SYNC.gistId)syncPull(true);
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&SYNC.token&&SYNC.gistId&&Date.now()-syncLastAttempt>15000){
+    syncPull(true);
+  }
+});
+}
+function checkBadges(){
+  const s=stats();BADGES.forEach(b=>{if(!S.badges[b[0]]&&b[4](s)){S.badges[b[0]]=1;setTimeout(()=>toast(`🏅 新徽章：${b[2]}`),400)}});
+}
+function setEnergy(n){S.energy[cur]=n;sfx('pop');save();render()}
+function setMit(id){S.mit[cur]=id;sfx('pop');save();render()}
+
+/* ================= 編輯 / 調動日期 / 新增 / 刪除任務 ================= */
+function openTaskModal(id,defaultDate){
+  const dlg=document.getElementById('dlg');
+  const isNew=!id;
+  const it=id?ITEM[id]:{date:defaultDate||cur,slot:'a',title:'',detail:'',cat:'life',lv:'should'};
+  dlg.innerHTML=`<div class="modal">
+    <h3>${isNew?'＋ 新增單日任務':'✏️ 編輯與調動任務'}</h3>
+    <div class="fg"><label>任務名稱</label><input id="mTitle" type="text" value="${esc(it.title)}" placeholder="例如：複習單字 / 看牙醫"></div>
+    <div class="row2">
+      <div class="fg" style="flex:1"><label>日期</label><input id="mDate" type="date" min="2026-12-24" max="2027-02-22" value="${it.date}"></div>
+      <div class="fg" style="flex:1"><label>時段</label><select id="mSlot">${Object.keys(SLOTS).map(k=>`<option value="${k}" ${it.slot===k?'selected':''}>${SLOTS[k].e} ${SLOTS[k].n} (${SLOTS[k].t})</option>`).join('')}</select></div>
+    </div>
+    <div class="row2">
+      <div class="fg" style="flex:1"><label>分類</label><select id="mCat">${Object.keys(CATN).map(k=>`<option value="${k}" ${it.cat===k?'selected':''}>${CATN[k]}</option>`).join('')}</select></div>
+      <div class="fg" style="flex:1"><label>優先度</label><select id="mLv">${Object.keys(LVT).map(k=>`<option value="${k}" ${it.lv===k?'selected':''}>${LVT[k]}</option>`).join('')}</select></div>
+    </div>
+    <div class="fg"><label>詳細說明（選填）</label><textarea id="mDet" placeholder="補充細節、步驟或地點">${esc(it.detail)}</textarea></div>
+    <div class="modal-foot">
+      ${isNew?'':`<button class="btn danger" style="margin-right:auto" onclick="deleteTask('${id}')">刪除任務</button>`}
+      <button class="btn" onclick="document.getElementById('dlg').close()">取消</button>
+      <button class="btn primary" onclick="saveTaskModal('${id||''}')">儲存</button>
+    </div>
+  </div>`;
+  dlg.showModal();
+}
+
+function saveTaskModal(id){
+  const title=document.getElementById('mTitle').value.trim();
+  const date=document.getElementById('mDate').value;
+  const slot=document.getElementById('mSlot').value;
+  const cat=document.getElementById('mCat').value;
+  const lv=document.getElementById('mLv').value;
+  const detail=document.getElementById('mDet').value.trim();
+  if(!title){toast('請輸入任務名稱');return}
+  if(!date||!PLAN[date]){toast('請選擇寒假期間的日期 (12/24–2/22)');return}
+
+  if(!id){
+    S.added.push({id:'c'+Date.now()+Math.random().toString(36).slice(2,5),date,slot,cat,lv,title,detail});
+    toast('已新增任務');
+  }else{
+    const it=ITEM[id];
+    if(it.type==='custom'){
+      const c=S.added.find(x=>x.id===id);
+      if(c)Object.assign(c,{date,slot,cat,lv,title,detail});
+    }else{
+      S.edits[id]={date,slot,cat,lv,title,detail};
+    }
+    toast(date!==it.date?`已調動至 ${fmt(pk(date))}`:'已更新任務');
+  }
+  document.getElementById('dlg').close();
+  buildPlan();save();render();
+if(SYNC.token&&SYNC.gistId)syncPull(true);
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&SYNC.token&&SYNC.gistId&&Date.now()-syncLastAttempt>15000){
+    syncPull(true);
+  }
+});
+}
+
+function deleteTask(id){
+  const it=ITEM[id];if(!it)return;
+  if(it.type==='custom'){S.added=S.added.filter(x=>x.id!==id)}
+  else{S.deleted[id]=true}
+  delete S.done[id];
+  if(S.mit[it.date]===id)delete S.mit[it.date];
+  if(S.mitDone[it.date]===id)delete S.mitDone[it.date];
+  document.getElementById('dlg').close();
+  toast('已刪除任務');
+  buildPlan();save();render();
+if(SYNC.token&&SYNC.gistId)syncPull(true);
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&SYNC.token&&SYNC.gistId&&Date.now()-syncLastAttempt>15000){
+    syncPull(true);
+  }
+});
+}
+
+/* ================= 畫面 ================= */
+let tab='today',cur,wkIdx=0,agMode='week';
+const expanded={};
+(function(){const t=realToday();cur=t<START?key(START):t>END?key(END):key(t);wkIdx=Math.max(0,WEEKS.findIndex(w=>pk(cur)>=w.start&&pk(cur)<new Date(+w.start+7*DAY)))})();
+const TABS=[['today','🏠 今日'],['agenda','📅 每日行程'],['tasks','🎯 任務'],['mission','🧭 使命'],['me','🎒 我的']];
+document.getElementById('nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}" onclick="go('${t[0]}')">${t[1]}</button>`).join('');
+function go(t,k){tab=t;if(k)cur=k;if(t==='agenda')wkIdx=Math.max(0,WEEKS.findIndex(w=>pk(cur)>=w.start&&pk(cur)<new Date(+w.start+7*DAY)));render();
+if(SYNC.token&&SYNC.gistId)syncPull(true);
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&SYNC.token&&SYNC.gistId&&Date.now()-syncLastAttempt>15000){
+    syncPull(true);
+  }
+});scrollTo(0,0)}
+
+function header(){
+  const x=xpTotal(),l=levelOf(x),nx=LV[l+1],cur0=LV[l][0],st=streak();
+  document.getElementById('hLv').textContent=`${LV[l][2]} Lv.${l+1} ${LV[l][1]}`;
+  document.getElementById('hStreak').textContent=`🔥 ${st.run} 天`;
+  const syBtn=document.getElementById('hSync');
+  if(syBtn)syBtn.style.display=(SYNC.token&&SYNC.gistId)?'inline-flex':'none';
+  document.getElementById('hSnd').textContent=S.sound?'🔊':'🔇';
+  document.getElementById('xpi').style.width=(nx?(x-cur0)/(nx[0]-cur0)*100:100)+'%';
+  document.getElementById('xpt').textContent=nx?`${x} XP · 距離下一級還差 ${nx[0]-x} XP`:`${x} XP · 最高等級`;
+}
+function render(){
+  header();
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  document.getElementById('main').innerHTML=({today:vToday,agenda:vAgenda,tasks:vTasks,mission:vMission,me:vMe}[tab])();
+}
+
+const lvChip=P=>P.inf.lv==='free'?'<span class="chip ok">專注日</span>':P.inf.lv==='half'?'<span class="chip warn">半天</span>':'<span class="chip busy">陪伴日</span>';
+
+function toggleExp(id){expanded[id]=!expanded[id];render()}
+
+function itemCard(i,dim){
+  const sl=SLOTS[i.slot],dn=!!S.done[i.id],P=PLAN[i.date],mit=mitOf(P),isM=mit&&mit.id===i.id;
+  const open=!!expanded[i.id];
+  return `<div class="item ${dn?'done':''} ${isM?'mit-card':''}" style="${dim?'opacity:.6':''}">
+    <div class="item-top">
+      <button class="chk" onclick="toggle('${i.id}')" aria-label="完成">${dn?'✓':''}</button>
+      <div class="item-main" onclick="toggleExp('${i.id}')">
+        <div class="when">${sl.e} ${sl.n} · ${i.time||sl.t}${isM?' · ⭐ 今日最重要':''}</div>
+        <div class="ttl">${i.emoji} ${esc(i.title)}</div>
+      </div>
+      <button class="exp-btn" onclick="toggleExp('${i.id}')" title="展開細節與調整">${open?'▲':'⋯'}</button>
+    </div>
+    ${open?`<div class="item-body">
+      <div class="item-meta">
+        <span class="tag ${i.lv}">${LVT[i.lv]}</span>
+        <span class="tag">${CATN[i.cat]||i.cat}</span>
+        <span class="tag">+${i.xp} XP</span>
+      </div>
+      ${i.detail?`<div class="item-det">${esc(i.detail)}</div>`:''}
+      <div class="item-actions">
+        ${!isM?`<button class="btn sm" onclick="setMit('${i.id}')">⭐ 設為最重要</button>`:''}
+        <button class="btn sm" onclick="openTaskModal('${i.id}')">📅 調動／編輯</button>
+      </div>
+    </div>`:''}
+  </div>`;
+}
+
+function vToday(){
+  const P=PLAN[cur],vis=visible(P),hid=P.items.filter(i=>!vis.includes(i));
+  const x=P.date,e=energyOf(cur),mit=mitOf(P);
+  const idx=DAYS.indexOf(P),isReal=cur===key(realToday());
+  const rule=e>=4?'最多 6 項':e===3?'最多 3 項':e===2?'必做 + 最重要的 1 件':'只留必做';
+  return `<div class="datenav">
+    <button class="btn sm" onclick="go('today','${DAYS[Math.max(0,idx-1)].k}')">‹</button>
+    <h2>${fmt(x)} 週${WD[x.getDay()]} ${lvChip(P)}</h2>
+    <button class="btn sm" onclick="go('today','${DAYS[Math.min(DAYS.length-1,idx+1)].k}')">›</button>
+    ${isReal?'':`<button class="btn sm" onclick="go('today','${key(realToday()<START?START:realToday()>END?END:realToday())}')">回今天</button>`}
+    <button class="btn sm primary" onclick="openTaskModal(null,'${cur}')">＋ 新增任務</button>
+  </div>
+  ${P.inf.ev.length?`<div class="banner ev">📌 ${P.inf.ev.map(e=>esc(e.n)).join('、')}</div>`:''}
+  ${mit&&P.inf.lv!=='busy'?`<div class="banner mit">⭐ <b>今日最重要：</b>${mit.emoji} ${esc(mit.title)} ${S.mitDone[P.k]?'<span class="chip ok">已達成 +10XP</span>':''}</div>`:''}
+  <div class="energy">
+    <span>今日能量：</span>
+    ${[1,2,3,4,5].map(n=>`<button class="${e===n?'on':''}" onclick="setEnergy(${n})">${ENN[n][0]} ${n}</button>`).join('')}
+    <span>(${rule})</span>
+  </div>
+  ${vis.length?vis.map(i=>itemCard(i)).join(''):`<div class="card mut" style="text-align:center;padding:24px">${P.inf.lv==='busy'?'今天是陪伴日，好好休息與相處 💗':'今天沒有排定任務，可點右上角「＋ 新增任務」自由安排。'}</div>`}
+  ${hid.length?`<details style="margin-top:8px"><summary>今天先放過的 ${hid.length} 項（有力氣再做或點開改期）</summary><div style="margin-top:8px">${hid.map(i=>itemCard(i,1)).join('')}</div></details>`:''}`;
+}
+
+const PIL={eng:['🍎','英語教學','IELTS、家教、教案與試教、營隊實戰'],edtech:['🧩','教育科技','教學品牌網站、VocVibe、AI 學習'],brand:['🌟','個人品牌','LinkedIn、貼文、履歷與作品集'],life:['💗','生活與關係','運動、閱讀、陪伴與休息']};
+function vMission(){
+  const by={};ALL.forEach(i=>{by[i.p]=by[i.p]||[0,0];by[i.p][1]++;if(S.done[i.id])by[i.p][0]++});
+  const c=r=>ALL.filter(i=>i.ref===r&&S.done[i.id]).length,t=r=>ALL.filter(i=>i.ref===r).length;
+  const kp=[['🍎 家教授課',c('class'),t('class')],['📝 家教備課',c('prep'),t('prep')],['🧑‍🏫 教案 / 試教',c('teach'),t('teach')],['✍️ IELTS 寫作',c('ie_w'),t('ie_w')],['🌟 品牌內容',c('brand'),t('brand')],['💻 網站作品步驟',c('web'),t('web')]];
+  return `<div class="datenav"><h2>🧭 使命與優先度</h2></div>
+  <div class="card"><h3>我的使命</h3><div style="font-size:.98rem;line-height:1.6">成為英語老師與全職家教，用教學與分享<b>為他人帶來正向影響</b>，不侷限教育場域。</div>
+   <div class="mut" style="margin-top:6px">價值觀：專業自我成長、社會貢獻、引導陪伴</div></div>
+  <div class="grid2" style="margin-bottom:10px">${Object.keys(PIL).map(k=>{const [d,tt]=by[k]||[0,0];return `<div class="card" style="margin:0"><h3>${PIL[k][0]} ${PIL[k][1]}</h3><div class="mut" style="min-height:36px">${PIL[k][2]}</div><div class="bars"><div class="r"><div class="bar"><i style="width:${tt?d/tt*100:0}%"></i></div></div></div><b>${d}/${tt}</b></div>`}).join('')}</div>
+  <div class="card"><h3>📈 寒假成果指標</h3><div class="bars">${kp.map(([n,d,tt])=>`<div class="r"><span>${n}</span><div class="bar"><i style="width:${tt?d/tt*100:0}%"></i></div><span>${d}/${tt}</span></div>`).join('')}</div></div>
+  <div class="card"><h3>🎚 優先度規則</h3><div style="line-height:1.8;font-size:.88rem">
+   <span class="tag must">必做</span> 家教備課與授課、營隊任務、IELTS 診斷與報名、排課表<br>
+   <span class="tag should">應做</span> IELTS 練習、教學實踐、品牌網站與內容、運動、陪伴<br>
+   <span class="tag could">可做</span> 閱讀、VocVibe、AI 瓦基、朋友聚會、二手書</div></div>`;
+}
+
+function vAgenda(){
+  const w=WEEKS[wkIdx];
+  const toggleBtn=`<button class="btn sm" onclick="agMode='${agMode==='week'?'month':'week'}';render()">${agMode==='week'?'🗓 月曆總覽':'📋 週列表'}</button>`;
+  if(agMode==='month'){
+    let h=`<div class="datenav"><h2>寒假總覽</h2>${toggleBtn}</div><div class="card"><div class="mut" style="margin-bottom:8px">黃框：半天 · 紅底：陪伴日 · 點擊日期進入當日編輯</div><div class="cal">${['一','二','三','四','五','六','日'].map(d=>`<div class="h">${d}</div>`).join('')}`;
+    WEEKS.forEach(w=>{for(let i=0;i<7;i++){const x=new Date(+w.start+i*DAY);
+      if(x<START||x>END){h+='<div class="cd off"></div>';continue}
+      const P=PLAN[key(x)],dn=P.items.filter(i=>S.done[i.id]).length;
+      h+=`<div class="cd ${P.inf.lv} ${P.k===cur?'sel':''}" onclick="go('today','${P.k}')"><b>${fmt(x)}</b>${P.inf.ev.length?'<br>'+P.inf.ev[0].n.slice(0,5):''}<br>${P.items.length?(dn===P.items.length?'✅':`${dn}/${P.items.length}`):''}</div>`}});
+    return h+'</div></div>';
+  }
+  return `<div class="datenav"><button class="btn sm" onclick="wkIdx=Math.max(0,wkIdx-1);render()">‹</button><h2>${fmt(w.days[0])} – ${fmt(w.days[w.days.length-1])}</h2><button class="btn sm" onclick="wkIdx=Math.min(WEEKS.length-1,wkIdx+1);render()">›</button>${toggleBtn}</div>`+
+  w.days.map(x=>{const P=PLAN[key(x)];
+    const body=(P.inf.ev.length?`<div class="mini" style="color:var(--busy)">📌 ${P.inf.ev.map(e=>esc(e.n)).join('、')}</div>`:'')+
+     (P.items.length?P.items.map(i=>`<div class="mini ${S.done[i.id]?'dn':''}">${SLOTS[i.slot].e} ${SLOTS[i.slot].n} · ${i.emoji} ${esc(i.title)}${S.done[i.id]?' ✓':''}</div>`).join(''):`<div class="mini mut">${P.inf.lv==='busy'?'陪伴日':'無排定任務'}</div>`);
+    return `<div class="agday ${P.inf.lv}" onclick="go('today','${P.k}')"><div class="dd"><b>${x.getDate()}</b>${fmt(x)}<br>週${WD[x.getDay()]}</div><div style="flex:1">${body}</div></div>`}).join('');
+}
+
+function vTasks(){
+  const now=realToday();
+  return `<div class="datenav"><h2>🎯 SMART 任務</h2></div><p class="mut">每個任務已拆解並排入每日行程，點開可看步驟或點擊步驟跳轉至該日調整日期。</p>`+
+  TASKS.slice().sort((a,b)=>a.due-b.due).map(t=>{
+    const ids=TASKMAP[t.id].filter(id=>!S.deleted[id]).slice().sort(),dn=ids.filter(i=>S.done[i]).length,fin=isTaskDone(t);
+    return `<div class="card" style="${fin?'background:var(--ok-soft)':''}"><div class="row2"><div style="flex:1"><span class="tag">${CATN[t.cat]}</span> <b>${fin?'✅ ':''}${esc(t.n)}</b><br><span class="mut">截止 ${fmt(t.due)}(週${WD[t.due.getDay()]})${!fin&&t.due<now?' ⚠️ 已過期':''} · 步驟 ${dn}/${ids.length||t.steps.length}</span></div>
+     <input type="checkbox" ${S.tasks[t.id]?'checked':''} title="手動標記完成" onchange="S.tasks['${t.id}']=this.checked;save();checkBadges();render()"></div>
+     <details style="margin-top:6px"><summary>SMART 細節與排程</summary>
+      <div class="sg"><b>S 具體</b><span>${esc(t.s)}</span><b>M 可衡量</b><span>${esc(t.m)}</span><b>A 可達成</b><span>${esc(t.a)}</span><b>R 相關</b><span>${esc(t.r)}</span><b>T 期限</b><span>${esc(t.t)}</span></div>
+      <div style="margin-top:6px">${ids.map(i=>{const x=ITEM[i];return x?`<div class="mini ${S.done[i]?'dn':''}" onclick="go('today','${x.date}')" style="cursor:pointer">${fmt(pk(x.date))} ${SLOTS[x.slot].e} ${esc(t.steps[x.step-1])}</div>`:''}).join('')||'<span class="mut">請手動標記完成。</span>'}</div></details></div>`}).join('');
+}
+
+function vMe(){
+  const x=xpTotal(),l=levelOf(x),s=stats(),st=s.st;
+  const w=WEEKS[Math.max(0,WEEKS.findIndex(w=>pk(cur)>=w.start&&pk(cur)<new Date(+w.start+7*DAY)))];
+  const wk=HORDER.map(id=>{const tot=w.days.flatMap(d=>PLAN[key(d)].items).filter(i=>i.ref===id),dn=tot.filter(i=>S.done[i.id]).length;return[id,dn,tot.length]}).filter(a=>a[2]>0);
+  const inv=Object.values(S.drops).filter(Boolean).reverse();
+  const log=S.ielts.log||[];const avg=r=>{const v=['L','R','W','S'].map(b=>+r[b]).filter(Boolean);return v.length?(Math.round(v.reduce((a,b)=>a+b,0)/v.length*2)/2).toFixed(1):'-'};
+  const doneAll=ALL.filter(i=>S.done[i.id]).length;
+  return `<div class="datenav"><h2>🎒 我的冒險</h2></div>
+  <div class="card"><h3>${LV[l][2]} Lv.${l+1} ${LV[l][1]} · ${x} XP</h3>
+   <div class="mut">已完成 ${doneAll}/${ALL.length} 個項目 · 最佳連續 ${st.best} 天 · 休息券剩 ${st.tokens} 張（陪伴日自動保護連續紀錄）</div></div>
+  <div class="card"><h3>📊 本週(${fmt(w.days[0])} 起)完成度</h3><div class="bars">${wk.map(([id,d,t])=>`<div class="r"><span>${H[id].emoji} ${H[id].n}</span><div class="bar"><i style="width:${d/t*100}%"></i></div><span>${d}/${t}</span></div>`).join('')}</div></div>
+  <div class="card"><h3>🎁 寶箱背包</h3>${inv.map(d=>`<div class="rw ${d.rar} ${S.used[d.id]?'used':''}"><div style="flex:1"><b>${esc(d.name)}</b> <span class="mut">${RN[d.rar]} · ${d.date}</span></div><button class="btn sm" onclick="S.used['${d.id}']=!S.used['${d.id}'];sfx('pop');checkBadges();save();render()">${S.used[d.id]?'↩':'兌換'}</button></div>`).join('')||'<span class="mut">完成項目就有機會獲得獎勵喔！</span>'}
+   <details style="margin-top:8px"><summary>＋ 自訂獎勵加入寶箱池</summary><div class="row2" style="margin-top:6px"><input id="cn" type="text" placeholder="獎勵內容"><select id="cr"><option value="s">小</option><option value="m">中</option><option value="l">大</option></select><button class="btn sm" onclick="if(cn.value){S.custom.push({name:cn.value,rar:cr.value});save();toast('已加入獎勵池');cn.value=''}">加入</button></div></details></div>
+  <div class="card"><h3>🏅 成就徽章 ${Object.keys(S.badges).length}/${BADGES.length}</h3><div class="grid2">${BADGES.map(b=>`<div class="badge ${S.badges[b[0]]?'':'lock'}"><div class="e">${b[1]}</div><b>${b[2]}</b><br><span class="mut">${b[3]}</span></div>`).join('')}</div></div>
+  <div class="card"><h3>🗣 IELTS 模擬成績（目標 8.0）</h3>
+   <div class="row2" style="flex-wrap:wrap"><input id="ld" type="date" value="${key(new Date())}">${[['L','聽'],['R','讀'],['W','寫'],['S','說']].map(([b,n])=>`<input id="b${b}" placeholder="${n}" type="number" step=".5" min="0" max="9" style="width:62px">`).join('')}<button class="btn sm" onclick="addLog()">新增</button></div>
+   <table><tr><th>日期</th><th>聽</th><th>讀</th><th>寫</th><th>說</th><th>總</th><th></th></tr>${log.map((r,i)=>`<tr><td>${r.d}</td><td>${r.L||'-'}</td><td>${r.R||'-'}</td><td>${r.W||'-'}</td><td>${r.S||'-'}</td><td><b>${avg(r)}</b></td><td><button class="btn sm" onclick="S.ielts.log.splice(${i},1);save();render()">✕</button></td></tr>`).join('')||'<tr><td colspan=7 class="mut">尚無記錄</td></tr>'}</table></div>
+  <div class="card"><h3>☁️ 跨裝置雲端同步（GitHub Gist）</h3>
+   <div class="mut" style="margin-bottom:8px">${SYNC.token&&SYNC.gistId?`狀態：<b style="color:var(--ok)">已連線</b>${SYNC.lastSync?' · 上次同步 '+new Date(SYNC.lastSync).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}):''}`:'尚未設定雲端同步，設定後手機、平板、電腦可即時同步進度。'}</div>
+   <div class="fg"><label>GitHub Token (僅需 gist 權限)</label><input id="syToken" type="password" value="${esc(SYNC.token)}" placeholder="貼上 ghp_... 或 github_pat_..."></div>
+   <div class="fg"><label>Gist ID（第一台裝置留空會自動建立；其他裝置請貼上同一組 ID）</label><input id="syGist" type="text" value="${esc(SYNC.gistId)}" placeholder="留空將自動建立私密 Gist"></div>
+   <div class="row2" style="flex-wrap:wrap">
+     <button class="btn sm primary" onclick="connectSync()">${SYNC.token&&SYNC.gistId?'更新設定並同步':'連線並同步'}</button>
+     ${SYNC.token&&SYNC.gistId?`<button class="btn sm" onclick="syncNow()">🔄 立即同步</button><button class="btn sm" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(SYNC.gistId)}').then(()=>toast('已複製 Gist ID'))">複製 Gist ID</button><button class="btn sm danger" onclick="disconnectSync()">中斷連線</button>`:''}
+   </div>
+   <details style="margin-top:8px"><summary>如何取得 GitHub Token（1 分鐘設定）</summary>
+     <ol style="margin:6px 0 0;padding-left:18px;font-size:.82rem;color:var(--mut);line-height:1.7">
+       <li>登入 GitHub → 點右上角頭像 → <b>Settings</b> → 最下方 <b>Developer settings</b>。</li>
+       <li>選 <b>Personal access tokens → Tokens (classic)</b> → <b>Generate new token (classic)</b>。</li>
+       <li>只勾選 <b>gist</b> 權限，產生後複製貼到上方即可（第一台按連線會自動建檔，第二台裝置貼上同組 Token 與 Gist ID 就會同步）。</li>
+     </ol>
+   </details>
+  </div>
+  <div class="card"><h3>💾 備份與還原</h3><div class="row2" style="flex-wrap:wrap">
+    <button class="btn sm" onclick="exp()">匯出進度</button>
+    <input type="file" accept=".json" onchange="imp(this)">
+    <button class="btn sm" onclick="if(confirm('確定還原預設排程？(已完成紀錄會保留，自訂增刪改將清除)')){S.edits={};S.deleted={};S.added=[];buildPlan();save();render();
+if(SYNC.token&&SYNC.gistId)syncPull(true);
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&SYNC.token&&SYNC.gistId&&Date.now()-syncLastAttempt>15000){
+    syncPull(true);
+  }
+});toast('已還原預設排程')}">還原預設排程</button>
+    <button class="btn sm danger" onclick="if(confirm('確定清除所有進度?')){localStorage.removeItem('winter115v2');location.reload()}">全部重設</button>
+  </div><p class="mut">進度存在此瀏覽器，換裝置請先匯出。</p></div>`;
+}
+function addLog(){const r={d:ld.value};['L','R','W','S'].forEach(b=>r[b]=document.getElementById('b'+b).value);S.ielts.log.push(r);S.ielts.log.sort((a,b)=>a.d<b.d?-1:1);save();render()}
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='winter-plan.json';a.click()}
+function imp(el){const f=el.files[0];if(f)f.text().then(t=>{Object.assign(S,JSON.parse(t));save();location.reload()})}
+
+render();
+if(SYNC.token&&SYNC.gistId)syncPull(true);
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&SYNC.token&&SYNC.gistId&&Date.now()-syncLastAttempt>15000){
+    syncPull(true);
+  }
+});
+</script>
+</body>
+</html>
