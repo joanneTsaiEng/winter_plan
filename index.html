@@ -297,21 +297,26 @@ const SLOTS={
   e:{n:'晚上',t:'20:00–21:30',e:'🌙',o:2},
   f:{n:'彈性',t:'彈性時段',e:'🎈',o:3}
 };
-const EVENTS=[
- {f:dd(12,24),t:dd(12,24),n:'寒假開始(中午起)',lv:'half',slots:['a','e','f']},
- {f:dd(12,25),t:dd(12,25),n:'🎄 與寶貝過聖誕',lv:'busy'},
- {f:dd(12,27),t:dd(12,30),n:'🚗 家庭旅遊',lv:'busy'},
- {f:dd(12,31),t:dd(1,1),n:'🎆 與寶貝跨年',lv:'busy'},
- {f:dd(1,4),t:dd(1,4),n:'🏕 國際教育營(第一次)',lv:'half',slots:['e','f']},
- {f:dd(1,11),t:dd(1,13),n:'🚄 組內驗收 + 台中小旅行(寶貝)',lv:'busy'},
- {f:dd(1,15),t:dd(1,16),n:'🏕 國際教育營 第二次驗收',lv:'half',slots:['e','f']},
- {f:dd(1,25),t:dd(1,30),n:'🏕 正式國際教育營',lv:'busy'},
- {f:dd(2,22),t:dd(2,22),n:'🎒 開學日',lv:'busy'},
+const DEFAULT_EVENTS=[
+ {id:'e1',f:'2026-12-24',t:'2026-12-24',n:'寒假開始(中午起)',lv:'half',slots:['a','e','f']},
+ {id:'e2',f:'2026-12-25',t:'2026-12-25',n:'🎄 與寶貝過聖誕',lv:'busy'},
+ {id:'e3',f:'2026-12-27',t:'2026-12-30',n:'🚗 家庭旅遊',lv:'busy'},
+ {id:'e4',f:'2026-12-31',t:'2027-01-01',n:'🎆 與寶貝跨年',lv:'busy'},
+ {id:'e5',f:'2027-01-04',t:'2027-01-04',n:'🏕 國際教育營(第一次)',lv:'half',slots:['e','f']},
+ {id:'e6',f:'2027-01-11',t:'2027-01-13',n:'🚄 組內驗收 + 台中小旅行(寶貝)',lv:'busy'},
+ {id:'e7',f:'2027-01-15',t:'2027-01-16',n:'🏕 國際教育營 第二次驗收',lv:'half',slots:['e','f']},
+ {id:'e8',f:'2027-01-25',t:'2027-01-30',n:'🏕 正式國際教育營',lv:'busy'},
+ {id:'e9',f:'2027-02-22',t:'2027-02-22',n:'🎒 開學日',lv:'busy'},
 ];
+function getEvents(){return Array.isArray(S.events)?S.events:DEFAULT_EVENTS}
 function dayInfo(x){
-  const ev=EVENTS.filter(e=>x>=e.f&&x<=e.t);let lv='free',slots=['m','a','e','f'];
+  const k=key(x),ev=getEvents().filter(e=>k>=e.f&&k<=e.t);let lv='free',slots=['m','a','e','f'];
   if(ev.some(e=>e.lv==='busy')){lv='busy';slots=[]}
-  else if(ev.length){lv='half';slots=ev.find(e=>e.slots).slots}
+  else if(ev.some(e=>e.lv==='half')){
+    lv='half';
+    const he=ev.find(e=>e.lv==='half'&&e.slots&&e.slots.length);
+    slots=he?he.slots:['e','f'];
+  }
   return{ev,lv,slots};
 }
 
@@ -341,9 +346,20 @@ const H={
  bb:{n:'跟寶貝約會',emoji:'💕',cat:'life',pref:['e','a','f'],base:2,pri:2,lv:'should',p:'life',light:1,soc:1,d:i=>'專屬你們的約會時間,手機放一邊。'},
 };
 const HORDER=['web','teach','brand','voc','ie_w','ie_lr','ie_s','ai','bb','gym','read','fr','fam'];
-const CATN={ielts:'IELTS',edtech:'Edtech',camp:'營隊',life:'生活',career:'職涯',admin:'行政',teach:'教學實踐',brand:'品牌'};
-const CAT_PILLAR={ielts:'eng',teach:'eng',camp:'eng',edtech:'edtech',brand:'brand',career:'brand',life:'life',admin:'life'};
-const TE={ielts:'🎯',edtech:'🧩',camp:'🏕',life:'🌿',career:'💼',admin:'📌',teach:'🍎',brand:'🌟'};
+const DEFAULT_CATS={
+  ielts:{n:'IELTS',e:'🎯',p:'eng'},
+  edtech:{n:'Edtech',e:'🧩',p:'edtech'},
+  camp:{n:'營隊',e:'🏕',p:'eng'},
+  life:{n:'生活',e:'🌿',p:'life'},
+  career:{n:'職涯',e:'💼',p:'brand'},
+  admin:{n:'行政',e:'📌',p:'life'},
+  teach:{n:'教學實踐',e:'🍎',p:'eng'},
+  brand:{n:'品牌',e:'🌟',p:'brand'}
+};
+const getCats=()=>S.cats||DEFAULT_CATS;
+const catName=k=>(getCats()[k]&&getCats()[k].n)||k;
+const catEmoji=k=>(getCats()[k]&&getCats()[k].e)||'📌';
+const catPillar=k=>(getCats()[k]&&getCats()[k].p)||'life';
 const TPREF={ielts:['m'],camp:['a','m'],career:['a','m'],admin:['a','m'],life:['a'],edtech:['a'],teach:['m','a'],brand:['e','a']};
 const LVT={must:'必做',should:'應做',could:'可做'};
 const LVN={must:0,should:1,could:2};
@@ -391,7 +407,7 @@ const LV=[[0,'新芽','🌱'],[150,'學徒','📘'],[400,'探險家','🧭'],[80
 const S=Object.assign({
   done:{},drops:{},used:{},clear:{},custom:[],sound:true,badges:{},tasks:{},
   energy:{},mit:{},mitDone:{},ielts:{log:[]},
-  edits:{},deleted:{},added:[],updatedAt:0
+  edits:{},deleted:{},added:[],events:null,cats:null,priCfg:{},updatedAt:0
 },JSON.parse(localStorage.getItem('winter115v2')||'{}'));
 const SYNC=Object.assign({token:'',gistId:'',lastSync:0},JSON.parse(localStorage.getItem('winter115_sync')||'{}'));
 const saveSync=()=>localStorage.setItem('winter115_sync',JSON.stringify(SYNC));
@@ -446,7 +462,7 @@ async function syncPull(silent){
       const remote=JSON.parse(f.content);
       if((remote.updatedAt||0)>(S.updatedAt||0)){
         Object.keys(S).forEach(k=>delete S[k]);
-        Object.assign(S,{done:{},drops:{},used:{},clear:{},custom:[],sound:true,badges:{},tasks:{},energy:{},mit:{},mitDone:{},ielts:{log:[]},edits:{},deleted:{},added:[],updatedAt:0},remote);
+        Object.assign(S,{done:{},drops:{},used:{},clear:{},custom:[],sound:true,badges:{},tasks:{},energy:{},mit:{},mitDone:{},ielts:{log:[]},edits:{},deleted:{},added:[],events:null,cats:null,priCfg:{},updatedAt:0},remote);
         saveLocal();buildPlan();render();
         if(!silent)toast('☁️ 已載入雲端最新進度');
       }else if((S.updatedAt||0)>(remote.updatedAt||0)){
@@ -521,6 +537,7 @@ function put(P,it,pref){
 
 function buildPlan(){
   PLAN={};DAYS=[];ITEM={};TASKMAP={};
+  WEEKS.forEach(w=>{let cap=0;w.days.forEach(x=>{const l=dayInfo(x).lv;cap+=l==='free'?1:l==='half'?.5:0});w.cap=cap});
   for(let x=new Date(START);x<=END;x=new Date(+x+DAY)){
     const inf=dayInfo(x),k=key(x);
     PLAN[k]={k,date:new Date(x),inf,avail:[...inf.slots],items:[],deep:0};
@@ -529,25 +546,35 @@ function buildPlan(){
   /* 固定行程：家教備課(週二/週四)、家教授課(週六) */
   DAYS.forEach(P=>{
     const wd=P.date.getDay();if(P.inf.lv==='busy')return;
-    if(wd===2||wd===4)put(P,{id:P.k+'|prep',date:P.k,type:'fixed',ref:'prep',cat:'teach',emoji:'📝',title:'家教備課(2 小時)',detail:'為兩位週六學生備課:回顧上週紀錄 → 訂本週目標 → 準備教材與活動,並預想學生可能卡住的地方。',lv:'must',p:'eng',deep:1,pri:0,xp:15},['a','m','e']);
-    if(wd===6)put(P,{id:P.k+'|class',date:P.k,type:'fixed',ref:'class',cat:'teach',emoji:'🍎',title:'家教授課(兩位學生)',time:'依實際授課時間',detail:'今天的正式授課。課後寫 3 行紀錄:誰有進步、卡在哪、下週要調整什麼。',lv:'must',p:'eng',deep:1,pri:0,xp:15},['a','e']);
+    if(wd===2||wd===4){
+      const cfg=(S.priCfg&&S.priCfg.prep)||{},cat=cfg.cat||'teach',lv=cfg.lv||'must';
+      put(P,{id:P.k+'|prep',date:P.k,type:'fixed',ref:'prep',cat,emoji:'📝',title:'家教備課(2 小時)',detail:'為兩位週六學生備課:回顧上週紀錄 → 訂本週目標 → 準備教材與活動,並預想學生可能卡住的地方。',lv,p:catPillar(cat),deep:1,pri:0,xp:15},['a','m','e']);
+    }
+    if(wd===6){
+      const cfg=(S.priCfg&&S.priCfg.class)||{},cat=cfg.cat||'teach',lv=cfg.lv||'must';
+      put(P,{id:P.k+'|class',date:P.k,type:'fixed',ref:'class',cat,emoji:'🍎',title:'家教授課(兩位學生)',time:'依實際授課時間',detail:'今天的正式授課。課後寫 3 行紀錄:誰有進步、卡在哪、下週要調整什麼。',lv,p:catPillar(cat),deep:1,pri:0,xp:15},['a','e']);
+    }
   });
   /* SMART 任務步驟 */
   TASKS.slice().sort((a,b)=>a.due-b.due).forEach(t=>{
-    TASKMAP[t.id]=[];let n=t.steps.length;const[lv,p]=TMETA[t.id]||['should','life'];const deep=!['admin','life'].includes(t.cat);
+    TASKMAP[t.id]=[];let n=t.steps.length;
+    const cfg=(S.priCfg&&S.priCfg[t.id])||{};
+    const cat=cfg.cat||t.cat,lv=cfg.lv||(TMETA[t.id]?TMETA[t.id][0]:'should'),p=cfg.cat?catPillar(cat):(TMETA[t.id]?TMETA[t.id][1]:catPillar(cat));
+    const deep=!['admin','life'].includes(cat);
     for(let c=new Date(Math.min(+t.due,+END));c>=START&&c>=(t.from||START)&&n>0;c=new Date(+c-DAY)){
       const P=PLAN[key(c)];if(!P||!P.avail.length)continue;
       if(P.items.filter(i=>i.type==='task').length>=2||P.items.some(i=>i.ref===t.id))continue;
       if(deep&&P.deep>=3)continue;
-      const it={id:P.k+'|'+t.id,date:P.k,type:'task',ref:t.id,cat:t.cat,emoji:TE[t.cat],title:t.n,detail:`這一步:${t.steps[n-1]}(第 ${n}/${t.steps.length} 步,截止 ${fmt(t.due)})`,lv,p,deep,pri:0,xp:20,step:n};
-      if(put(P,it,TPREF[t.cat]||['a'])){TASKMAP[t.id].push(it.id);n--}
+      const it={id:P.k+'|'+t.id,date:P.k,type:'task',ref:t.id,cat,emoji:catEmoji(cat),title:t.n,detail:`這一步:${t.steps[n-1]}(第 ${n}/${t.steps.length} 步,截止 ${fmt(t.due)})`,lv,p,deep,pri:0,xp:20,step:n};
+      if(put(P,it,TPREF[cat]||['a'])){TASKMAP[t.id].push(it.id);n--}
     }
   });
   /* 每週習慣 */
   WEEKS.forEach(w=>{
     const inst=[];HORDER.forEach(id=>{for(let i=0;i<quota(id,w);i++)inst.push(id)});
     inst.forEach(id=>{
-      const h=H[id];let best=null,bs=1e9;
+      const h=H[id],cfg=(S.priCfg&&S.priCfg[id])||{},cat=cfg.cat||h.cat,lv=cfg.lv||h.lv,p=cfg.cat?catPillar(cat):h.p;
+      let best=null,bs=1e9;
       w.days.forEach(x=>{
         const P=PLAN[key(x)];if(!P||!P.avail.length)return;
         if(P.inf.lv==='half'&&!h.light)return;
@@ -560,7 +587,7 @@ function buildPlan(){
         if(h.soc&&[5,6,0].includes(x.getDay()))s-=8;
         if(s<bs){bs=s;best=P}
       });
-      if(best)put(best,{id:best.k+'|'+id,date:best.k,type:'habit',ref:id,cat:h.cat,emoji:h.emoji,title:h.n,lv:h.lv,p:h.p,deep:!!h.deep,pri:h.pri,xp:h.soc?8:10},h.pref);
+      if(best)put(best,{id:best.k+'|'+id,date:best.k,type:'habit',ref:id,cat,emoji:h.emoji,title:h.n,lv,p,deep:!!h.deep,pri:h.pri,xp:h.soc?8:10},h.pref);
     });
   });
   /* 填入習慣細節 */
@@ -581,7 +608,7 @@ function buildPlan(){
         if(ed.slot)i.slot=ed.slot;
         if(ed.title!==undefined)i.title=ed.title;
         if(ed.detail!==undefined)i.detail=ed.detail;
-        if(ed.cat){i.cat=ed.cat;i.emoji=TE[ed.cat]||i.emoji;i.p=CAT_PILLAR[ed.cat]||i.p}
+        if(ed.cat){i.cat=ed.cat;i.emoji=catEmoji(ed.cat);i.p=catPillar(ed.cat)}
         if(ed.lv)i.lv=ed.lv;
         if(ed.date&&ed.date!==P.k&&PLAN[ed.date]){
           i.date=ed.date;
@@ -599,8 +626,8 @@ function buildPlan(){
     if(PLAN[c.date]){
       PLAN[c.date].items.push({
         id:c.id,date:c.date,type:'custom',ref:'custom',cat:c.cat||'life',
-        emoji:TE[c.cat]||'📌',title:c.title,detail:c.detail||'',
-        lv:c.lv||'should',p:CAT_PILLAR[c.cat]||'life',deep:false,pri:1,
+        emoji:catEmoji(c.cat||'life'),title:c.title,detail:c.detail||'',
+        lv:c.lv||'should',p:catPillar(c.cat||'life'),deep:false,pri:1,
         xp:10,slot:c.slot||'f'
       });
     }
@@ -745,12 +772,6 @@ document.addEventListener('visibilitychange',()=>{
   const afterLv=levelOf(xpTotal());
   if(afterLv>beforeLv)toast(`🎊 升級！Lv.${afterLv+1} ${LV[afterLv][1]}`);
   checkBadges();save();render();
-if(SYNC.token&&SYNC.gistId)syncPull(true);
-document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='visible'&&SYNC.token&&SYNC.gistId&&Date.now()-syncLastAttempt>15000){
-    syncPull(true);
-  }
-});
 }
 function checkBadges(){
   const s=stats();BADGES.forEach(b=>{if(!S.badges[b[0]]&&b[4](s)){S.badges[b[0]]=1;setTimeout(()=>toast(`🏅 新徽章：${b[2]}`),400)}});
@@ -771,7 +792,7 @@ function openTaskModal(id,defaultDate){
       <div class="fg" style="flex:1"><label>時段</label><select id="mSlot">${Object.keys(SLOTS).map(k=>`<option value="${k}" ${it.slot===k?'selected':''}>${SLOTS[k].e} ${SLOTS[k].n} (${SLOTS[k].t})</option>`).join('')}</select></div>
     </div>
     <div class="row2">
-      <div class="fg" style="flex:1"><label>分類</label><select id="mCat">${Object.keys(CATN).map(k=>`<option value="${k}" ${it.cat===k?'selected':''}>${CATN[k]}</option>`).join('')}</select></div>
+      <div class="fg" style="flex:1"><label>分類</label><select id="mCat">${Object.keys(getCats()).map(k=>`<option value="${k}" ${it.cat===k?'selected':''}>${catEmoji(k)} ${esc(catName(k))}</option>`).join('')}</select></div>
       <div class="fg" style="flex:1"><label>優先度</label><select id="mLv">${Object.keys(LVT).map(k=>`<option value="${k}" ${it.lv===k?'selected':''}>${LVT[k]}</option>`).join('')}</select></div>
     </div>
     <div class="fg"><label>詳細說明（選填）</label><textarea id="mDet" placeholder="補充細節、步驟或地點">${esc(it.detail)}</textarea></div>
@@ -809,12 +830,6 @@ function saveTaskModal(id){
   }
   document.getElementById('dlg').close();
   buildPlan();save();render();
-if(SYNC.token&&SYNC.gistId)syncPull(true);
-document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='visible'&&SYNC.token&&SYNC.gistId&&Date.now()-syncLastAttempt>15000){
-    syncPull(true);
-  }
-});
 }
 
 function deleteTask(id){
@@ -827,12 +842,85 @@ function deleteTask(id){
   document.getElementById('dlg').close();
   toast('已刪除任務');
   buildPlan();save();render();
-if(SYNC.token&&SYNC.gistId)syncPull(true);
-document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='visible'&&SYNC.token&&SYNC.gistId&&Date.now()-syncLastAttempt>15000){
-    syncPull(true);
+}
+
+function moveToDate(id,targetDate,silent){
+  const it=ITEM[id];if(!it||!PLAN[targetDate])return;
+  if(it.type==='custom'){
+    const c=S.added.find(x=>x.id===id);
+    if(c)c.date=targetDate;
+  }else{
+    S.edits[id]=Object.assign(S.edits[id]||{},{date:targetDate});
   }
-});
+  if(!silent){
+    toast('已移至 '+fmt(pk(targetDate)));
+    buildPlan();save();render();
+  }
+}
+function deferToTomorrow(id){
+  const it=ITEM[id];if(!it)return;
+  const nx=key(new Date(+pk(it.date)+DAY));
+  if(!PLAN[nx]){toast('已是寒假最後一天');return}
+  moveToDate(id,nx,false);
+}
+function moveAllToDate(ids,targetDate){
+  ids.forEach(id=>moveToDate(id,targetDate,true));
+  toast(`已將 ${ids.length} 項移至 ${fmt(pk(targetDate))}`);
+  buildPlan();save();render();
+}
+
+/* 編輯 / 新增 / 刪除 📌 釘選活動 */
+function openEventModal(id,defaultDate){
+  const dlg=document.getElementById('dlg');
+  const isNew=!id;
+  const ev=id?getEvents().find(e=>e.id===id):{f:defaultDate||cur,t:defaultDate||cur,n:'',lv:'busy'};
+  if(!ev)return;
+  dlg.innerHTML=`<div class="modal">
+    <h3>${isNew?'📌 新增釘選活動':'📌 編輯釘選活動'}</h3>
+    <div class="fg"><label>活動名稱</label><input id="eName" type="text" value="${esc(ev.n)}" placeholder="例如：朋友出遊 / 家族聚餐"></div>
+    <div class="row2">
+      <div class="fg" style="flex:1"><label>開始日期</label><input id="eFrom" type="date" min="2026-12-24" max="2027-02-22" value="${ev.f}"></div>
+      <div class="fg" style="flex:1"><label>結束日期</label><input id="eTo" type="date" min="2026-12-24" max="2027-02-22" value="${ev.t}"></div>
+    </div>
+    <div class="fg"><label>當日型態</label><select id="eLv">
+      <option value="busy" ${ev.lv==='busy'?'selected':''}>陪伴日（不排預設學習）</option>
+      <option value="half" ${ev.lv==='half'?'selected':''}>半天（僅排輕量項目）</option>
+      <option value="free" ${ev.lv==='free'?'selected':''}>專注日（僅顯示📌提醒）</option>
+    </select></div>
+    <div class="modal-foot">
+      ${isNew?'':`<button class="btn danger" style="margin-right:auto" onclick="deleteEvent('${id}')">刪除活動</button>`}
+      <button class="btn" onclick="document.getElementById('dlg').close()">取消</button>
+      <button class="btn primary" onclick="saveEventModal('${id||''}')">儲存</button>
+    </div>
+  </div>`;
+  dlg.showModal();
+}
+function ensureEvents(){if(!Array.isArray(S.events))S.events=DEFAULT_EVENTS.map(e=>({...e}))}
+function saveEventModal(id){
+  const n=document.getElementById('eName').value.trim();
+  const f=document.getElementById('eFrom').value;
+  const t=document.getElementById('eTo').value;
+  const lv=document.getElementById('eLv').value;
+  if(!n){toast('請輸入活動名稱');return}
+  if(!f||!t||f>t){toast('請確認起訖日期正確');return}
+  ensureEvents();
+  if(!id){
+    S.events.push({id:'e'+Date.now(),f,t,n,lv,slots:lv==='half'?['e','f']:undefined});
+    toast('已新增釘選活動');
+  }else{
+    const ev=S.events.find(e=>e.id===id);
+    if(ev)Object.assign(ev,{f,t,n,lv,slots:lv==='half'?(ev.slots||['e','f']):undefined});
+    toast('已更新釘選活動');
+  }
+  document.getElementById('dlg').close();
+  buildPlan();save();render();
+}
+function deleteEvent(id){
+  ensureEvents();
+  S.events=S.events.filter(e=>e.id!==id);
+  document.getElementById('dlg').close();
+  toast('已刪除釘選活動');
+  buildPlan();save();render();
 }
 
 /* ================= 畫面 ================= */
@@ -841,13 +929,7 @@ const expanded={};
 (function(){const t=realToday();cur=t<START?key(START):t>END?key(END):key(t);wkIdx=Math.max(0,WEEKS.findIndex(w=>pk(cur)>=w.start&&pk(cur)<new Date(+w.start+7*DAY)))})();
 const TABS=[['today','🏠 今日'],['agenda','📅 每日行程'],['tasks','🎯 任務'],['mission','🧭 使命'],['me','🎒 我的']];
 document.getElementById('nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}" onclick="go('${t[0]}')">${t[1]}</button>`).join('');
-function go(t,k){tab=t;if(k)cur=k;if(t==='agenda')wkIdx=Math.max(0,WEEKS.findIndex(w=>pk(cur)>=w.start&&pk(cur)<new Date(+w.start+7*DAY)));render();
-if(SYNC.token&&SYNC.gistId)syncPull(true);
-document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='visible'&&SYNC.token&&SYNC.gistId&&Date.now()-syncLastAttempt>15000){
-    syncPull(true);
-  }
-});scrollTo(0,0)}
+function go(t,k){tab=t;if(k)cur=k;if(t==='agenda')wkIdx=Math.max(0,WEEKS.findIndex(w=>pk(cur)>=w.start&&pk(cur)<new Date(+w.start+7*DAY)));render();scrollTo(0,0)}
 
 function header(){
   const x=xpTotal(),l=levelOf(x),nx=LV[l+1],cur0=LV[l][0],st=streak();
@@ -865,7 +947,7 @@ function render(){
   document.getElementById('main').innerHTML=({today:vToday,agenda:vAgenda,tasks:vTasks,mission:vMission,me:vMe}[tab])();
 }
 
-const lvChip=P=>P.inf.lv==='free'?'<span class="chip ok">專注日</span>':P.inf.lv==='half'?'<span class="chip warn">半天</span>':'<span class="chip busy">陪伴日</span>';
+const lvChip=P=>`<span class="chip ${P.inf.lv==='free'?'ok':P.inf.lv==='half'?'warn':'busy'}" style="cursor:pointer" title="點擊新增或調整活動型態" onclick="openEventModal(${P.inf.ev[0]?`'${P.inf.ev[0].id}'`:'null'},'${P.k}')">${P.inf.lv==='free'?'專注日':P.inf.lv==='half'?'半天':'陪伴日'}</span>`;
 
 function toggleExp(id){expanded[id]=!expanded[id];render()}
 
@@ -884,12 +966,13 @@ function itemCard(i,dim){
     ${open?`<div class="item-body">
       <div class="item-meta">
         <span class="tag ${i.lv}">${LVT[i.lv]}</span>
-        <span class="tag">${CATN[i.cat]||i.cat}</span>
+        <span class="tag">${catEmoji(i.cat)} ${esc(catName(i.cat))}</span>
         <span class="tag">+${i.xp} XP</span>
       </div>
       ${i.detail?`<div class="item-det">${esc(i.detail)}</div>`:''}
       <div class="item-actions">
         ${!isM?`<button class="btn sm" onclick="setMit('${i.id}')">⭐ 設為最重要</button>`:''}
+        ${!dn&&i.date<key(END)?`<button class="btn sm" onclick="deferToTomorrow('${i.id}')">➡ 順延明天</button>`:''}
         <button class="btn sm" onclick="openTaskModal('${i.id}')">📅 調動／編輯</button>
       </div>
     </div>`:''}
@@ -900,15 +983,20 @@ function vToday(){
   const P=PLAN[cur],vis=visible(P),hid=P.items.filter(i=>!vis.includes(i));
   const x=P.date,e=energyOf(cur),mit=mitOf(P);
   const idx=DAYS.indexOf(P),isReal=cur===key(realToday());
+  const dnCnt=vis.filter(i=>S.done[i.id]).length;
+  const prev=idx>0?DAYS[idx-1]:null;
+  const prevUnfin=prev?visible(prev).filter(i=>!S.done[i.id]):[];
   const rule=e>=4?'最多 6 項':e===3?'最多 3 項':e===2?'必做 + 最重要的 1 件':'只留必做';
   return `<div class="datenav">
     <button class="btn sm" onclick="go('today','${DAYS[Math.max(0,idx-1)].k}')">‹</button>
-    <h2>${fmt(x)} 週${WD[x.getDay()]} ${lvChip(P)}</h2>
+    <h2>${fmt(x)} 週${WD[x.getDay()]} ${lvChip(P)} ${vis.length?`<span class="chip ${dnCnt===vis.length?'ok':''}">${dnCnt}/${vis.length}</span>`:''}</h2>
     <button class="btn sm" onclick="go('today','${DAYS[Math.min(DAYS.length-1,idx+1)].k}')">›</button>
     ${isReal?'':`<button class="btn sm" onclick="go('today','${key(realToday()<START?START:realToday()>END?END:realToday())}')">回今天</button>`}
-    <button class="btn sm primary" onclick="openTaskModal(null,'${cur}')">＋ 新增任務</button>
+    <button class="btn sm" onclick="openEventModal(null,'${cur}')">📌 活動</button>
+    <button class="btn sm primary" onclick="openTaskModal(null,'${cur}')">＋ 任務</button>
   </div>
-  ${P.inf.ev.length?`<div class="banner ev">📌 ${P.inf.ev.map(e=>esc(e.n)).join('、')}</div>`:''}
+  ${P.inf.ev.length?`<div class="banner ev" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>📌</span>${P.inf.ev.map(ev=>`<button class="btn sm" style="border-color:#fda4af;background:#fff;color:#881337" onclick="openEventModal('${ev.id}')">${esc(ev.n)} ✏️</button>`).join('')}</div>`:''}
+  ${prevUnfin.length?`<details class="card" style="padding:10px 14px"><summary>⏳ 昨日 (${fmt(prev.date)}) 尚有 ${prevUnfin.length} 項未完成</summary><div style="margin-top:8px">${prevUnfin.map(i=>`<div class="row2" style="justify-content:space-between;padding:4px 0;font-size:.85rem"><span>${i.emoji} ${esc(i.title)}</span><button class="btn sm" onclick="moveToDate('${i.id}','${cur}')">移到今天</button></div>`).join('')}${prevUnfin.length>1?`<div style="text-align:right;margin-top:6px"><button class="btn sm primary" onclick="moveAllToDate([${prevUnfin.map(i=>`'${i.id}'`).join(',')}],'${cur}')">全部移到今天</button></div>`:''}</div></details>`:''}
   ${mit&&P.inf.lv!=='busy'?`<div class="banner mit">⭐ <b>今日最重要：</b>${mit.emoji} ${esc(mit.title)} ${S.mitDone[P.k]?'<span class="chip ok">已達成 +10XP</span>':''}</div>`:''}
   <div class="energy">
     <span>今日能量：</span>
@@ -929,10 +1017,103 @@ function vMission(){
    <div class="mut" style="margin-top:6px">價值觀：專業自我成長、社會貢獻、引導陪伴</div></div>
   <div class="grid2" style="margin-bottom:10px">${Object.keys(PIL).map(k=>{const [d,tt]=by[k]||[0,0];return `<div class="card" style="margin:0"><h3>${PIL[k][0]} ${PIL[k][1]}</h3><div class="mut" style="min-height:36px">${PIL[k][2]}</div><div class="bars"><div class="r"><div class="bar"><i style="width:${tt?d/tt*100:0}%"></i></div></div></div><b>${d}/${tt}</b></div>`}).join('')}</div>
   <div class="card"><h3>📈 寒假成果指標</h3><div class="bars">${kp.map(([n,d,tt])=>`<div class="r"><span>${n}</span><div class="bar"><i style="width:${tt?d/tt*100:0}%"></i></div><span>${d}/${tt}</span></div>`).join('')}</div></div>
-  <div class="card"><h3>🎚 優先度規則</h3><div style="line-height:1.8;font-size:.88rem">
-   <span class="tag must">必做</span> 家教備課與授課、營隊任務、IELTS 診斷與報名、排課表<br>
-   <span class="tag should">應做</span> IELTS 練習、教學實踐、品牌網站與內容、運動、陪伴<br>
-   <span class="tag could">可做</span> 閱讀、VocVibe、AI 瓦基、朋友聚會、二手書</div></div>`;
+  <div class="card">
+   <div class="row2" style="justify-content:space-between;margin-bottom:8px">
+     <h3 style="margin:0">🎚 優先度與標籤規劃</h3>
+     <button class="btn sm" onclick="openTagModal()">🏷 管理分類標籤</button>
+   </div>
+   <div class="mut" style="margin-bottom:10px;line-height:1.7">
+     <span class="tag must">必做</span> 能量再低也保留 · <span class="tag should">應做</span> 能量普通以上排入 · <span class="tag could">可做</span> 有餘力再做
+   </div>
+   <details open>
+     <summary>調整各項目的預設優先度與標籤（即時套用至課表）</summary>
+     <div style="margin-top:8px">
+       ${[
+         {ref:'prep',title:'📝 家教備課',cat:'teach',lv:'must'},
+         {ref:'class',title:'🍎 家教授課',cat:'teach',lv:'must'},
+         ...HORDER.map(id=>({ref:id,title:`${H[id].emoji} ${H[id].n}`,cat:H[id].cat,lv:H[id].lv})),
+         ...TASKS.map(t=>({ref:t.id,title:`🎯 ${t.n}`,cat:t.cat,lv:(TMETA[t.id]?TMETA[t.id][0]:'should')}))
+       ].map(x=>{
+         const cfg=(S.priCfg&&S.priCfg[x.ref])||{},curCat=cfg.cat||x.cat,curLv=cfg.lv||x.lv;
+         return `<div class="row2" style="padding:5px 0;border-bottom:1px solid var(--line);font-size:.84rem;gap:6px">
+           <span style="flex:1;min-width:120px">${esc(x.title)}</span>
+           <select style="padding:3px 6px;font-size:.78rem" onchange="setPriCfg('${x.ref}','cat',this.value)">${Object.keys(getCats()).map(k=>`<option value="${k}" ${curCat===k?'selected':''}>${catEmoji(k)} ${esc(catName(k))}</option>`).join('')}</select>
+           <select style="padding:3px 6px;font-size:.78rem" onchange="setPriCfg('${x.ref}','lv',this.value)">${Object.keys(LVT).map(k=>`<option value="${k}" ${curLv===k?'selected':''}>${LVT[k]}</option>`).join('')}</select>
+         </div>`;
+       }).join('')}
+     </div>
+   </details>
+  </div>`;
+}
+
+function setPriCfg(ref,field,val){
+  S.priCfg=S.priCfg||{};
+  S.priCfg[ref]=Object.assign(S.priCfg[ref]||{},{[field]:val});
+  buildPlan();save();render();toast('已更新規劃');
+}
+
+function ensureCats(){if(!S.cats)S.cats=JSON.parse(JSON.stringify(DEFAULT_CATS))}
+function openTagModal(){
+  const dlg=document.getElementById('dlg'),cats=getCats();
+  dlg.innerHTML=`<div class="modal" style="max-height:85vh;overflow-y:auto">
+    <h3>🏷 管理分類標籤</h3>
+    <div class="mut" style="margin-bottom:10px">可修改名稱、圖示與所屬支柱，或新增自訂標籤。</div>
+    <div id="tagList">${Object.keys(cats).map(k=>{
+      const c=cats[k];
+      return `<div class="row2" style="margin-bottom:8px;gap:6px" data-k="${k}">
+        <input class="tg-e" type="text" value="${esc(c.e)}" style="width:46px;text-align:center" title="圖示">
+        <input class="tg-n" type="text" value="${esc(c.n)}" style="flex:1;min-width:80px" placeholder="標籤名稱">
+        <select class="tg-p" style="font-size:.8rem">${Object.keys(PIL).map(pk=>`<option value="${pk}" ${c.p===pk?'selected':''}>${PIL[pk][0]} ${PIL[pk][1]}</option>`).join('')}</select>
+        ${DEFAULT_CATS[k]?'':`<button class="btn sm danger" onclick="deleteTag('${k}')">✕</button>`}
+      </div>`;
+    }).join('')}</div>
+    <div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px">
+      <div class="mut" style="margin-bottom:6px">＋ 新增自訂標籤</div>
+      <div class="row2" style="gap:6px">
+        <input id="ntE" type="text" value="🏷" style="width:46px;text-align:center">
+        <input id="ntN" type="text" placeholder="新標籤名稱" style="flex:1;min-width:80px">
+        <select id="ntP" style="font-size:.8rem">${Object.keys(PIL).map(pk=>`<option value="${pk}">${PIL[pk][0]} ${PIL[pk][1]}</option>`).join('')}</select>
+        <button class="btn sm" onclick="addCustomTag()">新增</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" style="margin-right:auto" onclick="resetCats()">還原預設</button>
+      <button class="btn" onclick="document.getElementById('dlg').close()">取消</button>
+      <button class="btn primary" onclick="saveTagModal()">儲存</button>
+    </div>
+  </div>`;
+  dlg.showModal();
+}
+function saveTagModal(){
+  ensureCats();
+  document.querySelectorAll('#tagList > div').forEach(row=>{
+    const k=row.dataset.k;
+    const e=row.querySelector('.tg-e').value.trim()||'📌';
+    const n=row.querySelector('.tg-n').value.trim();
+    const p=row.querySelector('.tg-p').value;
+    if(n&&S.cats[k])S.cats[k]={e,n,p};
+  });
+  document.getElementById('dlg').close();
+  buildPlan();save();render();toast('已更新分類標籤');
+}
+function addCustomTag(){
+  const n=document.getElementById('ntN').value.trim();
+  const e=document.getElementById('ntE').value.trim()||'🏷';
+  const p=document.getElementById('ntP').value;
+  if(!n){toast('請輸入標籤名稱');return}
+  ensureCats();
+  const k='tag_'+Date.now().toString(36);
+  S.cats[k]={n,e,p};
+  save();openTagModal();toast('已新增標籤：'+n);
+}
+function deleteTag(k){
+  ensureCats();
+  delete S.cats[k];
+  save();openTagModal();toast('已刪除標籤');
+}
+function resetCats(){
+  if(!confirm('確定還原預設分類標籤？'))return;
+  S.cats=null;buildPlan();save();document.getElementById('dlg').close();render();toast('已還原預設標籤');
 }
 
 function vAgenda(){
@@ -950,7 +1131,7 @@ function vAgenda(){
   w.days.map(x=>{const P=PLAN[key(x)];
     const body=(P.inf.ev.length?`<div class="mini" style="color:var(--busy)">📌 ${P.inf.ev.map(e=>esc(e.n)).join('、')}</div>`:'')+
      (P.items.length?P.items.map(i=>`<div class="mini ${S.done[i.id]?'dn':''}">${SLOTS[i.slot].e} ${SLOTS[i.slot].n} · ${i.emoji} ${esc(i.title)}${S.done[i.id]?' ✓':''}</div>`).join(''):`<div class="mini mut">${P.inf.lv==='busy'?'陪伴日':'無排定任務'}</div>`);
-    return `<div class="agday ${P.inf.lv}" onclick="go('today','${P.k}')"><div class="dd"><b>${x.getDate()}</b>${fmt(x)}<br>週${WD[x.getDay()]}</div><div style="flex:1">${body}</div></div>`}).join('');
+    return `<div class="agday ${P.inf.lv}" onclick="go('today','${P.k}')"><div class="dd"><b>${x.getDate()}</b>${fmt(x)}<br>週${WD[x.getDay()]}</div><div style="flex:1">${body}</div><div class="mut" style="font-size:.76rem;white-space:nowrap">${P.items.length?P.items.length+' 項':''}</div></div>`}).join('');
 }
 
 function vTasks(){
@@ -958,7 +1139,8 @@ function vTasks(){
   return `<div class="datenav"><h2>🎯 SMART 任務</h2></div><p class="mut">每個任務已拆解並排入每日行程，點開可看步驟或點擊步驟跳轉至該日調整日期。</p>`+
   TASKS.slice().sort((a,b)=>a.due-b.due).map(t=>{
     const ids=TASKMAP[t.id].filter(id=>!S.deleted[id]).slice().sort(),dn=ids.filter(i=>S.done[i]).length,fin=isTaskDone(t);
-    return `<div class="card" style="${fin?'background:var(--ok-soft)':''}"><div class="row2"><div style="flex:1"><span class="tag">${CATN[t.cat]}</span> <b>${fin?'✅ ':''}${esc(t.n)}</b><br><span class="mut">截止 ${fmt(t.due)}(週${WD[t.due.getDay()]})${!fin&&t.due<now?' ⚠️ 已過期':''} · 步驟 ${dn}/${ids.length||t.steps.length}</span></div>
+    const cfg=(S.priCfg&&S.priCfg[t.id])||{},tCat=cfg.cat||t.cat;
+    return `<div class="card" style="${fin?'background:var(--ok-soft)':''}"><div class="row2"><div style="flex:1"><span class="tag">${catEmoji(tCat)} ${esc(catName(tCat))}</span> <b>${fin?'✅ ':''}${esc(t.n)}</b><br><span class="mut">截止 ${fmt(t.due)}(週${WD[t.due.getDay()]})${!fin&&t.due<now?' ⚠️ 已過期':''} · 步驟 ${dn}/${ids.length||t.steps.length}</span></div>
      <input type="checkbox" ${S.tasks[t.id]?'checked':''} title="手動標記完成" onchange="S.tasks['${t.id}']=this.checked;save();checkBadges();render()"></div>
      <details style="margin-top:6px"><summary>SMART 細節與排程</summary>
       <div class="sg"><b>S 具體</b><span>${esc(t.s)}</span><b>M 可衡量</b><span>${esc(t.m)}</span><b>A 可達成</b><span>${esc(t.a)}</span><b>R 相關</b><span>${esc(t.r)}</span><b>T 期限</b><span>${esc(t.t)}</span></div>
@@ -1001,13 +1183,7 @@ function vMe(){
   <div class="card"><h3>💾 備份與還原</h3><div class="row2" style="flex-wrap:wrap">
     <button class="btn sm" onclick="exp()">匯出進度</button>
     <input type="file" accept=".json" onchange="imp(this)">
-    <button class="btn sm" onclick="if(confirm('確定還原預設排程？(已完成紀錄會保留，自訂增刪改將清除)')){S.edits={};S.deleted={};S.added=[];buildPlan();save();render();
-if(SYNC.token&&SYNC.gistId)syncPull(true);
-document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='visible'&&SYNC.token&&SYNC.gistId&&Date.now()-syncLastAttempt>15000){
-    syncPull(true);
-  }
-});toast('已還原預設排程')}">還原預設排程</button>
+    <button class="btn sm" onclick="if(confirm('確定還原預設排程？(已完成紀錄會保留，自訂增刪改與活動將清除)')){S.edits={};S.deleted={};S.added=[];S.events=null;buildPlan();save();render();toast('已還原預設排程')}">還原預設排程</button>
     <button class="btn sm danger" onclick="if(confirm('確定清除所有進度?')){localStorage.removeItem('winter115v2');location.reload()}">全部重設</button>
   </div><p class="mut">進度存在此瀏覽器，換裝置請先匯出。</p></div>`;
 }
@@ -1016,6 +1192,7 @@ function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(ne
 function imp(el){const f=el.files[0];if(f)f.text().then(t=>{Object.assign(S,JSON.parse(t));save();location.reload()})}
 
 render();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
 if(SYNC.token&&SYNC.gistId)syncPull(true);
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'&&SYNC.token&&SYNC.gistId&&Date.now()-syncLastAttempt>15000){
